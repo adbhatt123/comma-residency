@@ -181,7 +181,7 @@ On screens where the note sits below the Apply button (59rem and narrower), a li
 
 ## Before the service is up
 
-The form's `action` in `index.html` is the service's address, and it is empty until the deploy step fills it in. While it is empty the page does not invite an application it could not take. It says so one way, in two places: "Applications are not open yet. Check back soon, or reply to my note if I invited you." stands where the Apply button would be and where the form would be. The Apply button, the link in the header, the skip link and the "Invited directly?" line are all gone, and the section is headed "Not open yet". That holds with scripts off too (a `<noscript>` style in the head does the same hiding while `action=""`). On `localhost` the page sends to the local service instead, so none of this shows while developing.
+The form's `action` in `index.html` is the service's address. It was filled in on 2026-12-13, when the service was deployed; emptying it again takes applications offline without touching the service. While it is empty the page does not invite an application it could not take. It says so one way, in two places: "Applications are not open yet. Check back soon, or reply to my note if I invited you." stands where the Apply button would be and where the form would be. The Apply button, the link in the header, the skip link and the "Invited directly?" line are all gone, and the section is headed "Not open yet". That holds with scripts off too (a `<noscript>` style in the head does the same hiding while `action=""`). On `localhost` the page sends to the local service instead, so none of this shows while developing.
 
 ## A contact address
 
