@@ -79,7 +79,7 @@ export function loadConfig(env = process.env) {
     // Abuse limits for the public endpoint
     applyPerIp: Number(env.APPLY_PER_IP || 8),
     applyWindowMs: Number(env.APPLY_WINDOW_MS || 10 * 60_000),
-    applyGlobalPerHour: Number(env.APPLY_GLOBAL_PER_HOUR || 300),
+    applyGlobalPerHour: Number(env.APPLY_GLOBAL_PER_HOUR || 60),
   };
 
   const problems = [];

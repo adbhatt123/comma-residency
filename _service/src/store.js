@@ -9,6 +9,11 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { dirname } from 'node:path';
 
+// The most applications the review view is sent. A store returns at most one
+// more than this, which is how the service knows older ones were left out and
+// can say so: they are never hidden silently.
+export const LIST_LIMIT = 5000;
+
 export class MemoryStore {
   constructor({ file = '' } = {}) {
     this.file = file;
@@ -91,7 +96,7 @@ export class FirestoreStore {
   }
 
   async list() {
-    const snap = await this.col.orderBy('createdAt', 'desc').limit(5000).get();
+    const snap = await this.col.orderBy('createdAt', 'desc').limit(LIST_LIMIT + 1).get();
     return snap.docs.map((d) => d.data());
   }
 

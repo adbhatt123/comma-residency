@@ -766,6 +766,7 @@
             <p class="thanks-sign">Adarsh</p>
             <p class="after-note" id="thanks-when" hidden></p>
             <p class="after-note" id="thanks-receipt" hidden>A receipt is on its way to that address. If it hasn&rsquo;t arrived in a few minutes, the address may be wrong.</p>
+            <p class="after-note" id="thanks-again" hidden>A second receipt is not sent on the same day. I have this version, and it is the one I&rsquo;ll read.</p>
             <p class="after-note" id="thanks-noreceipt" hidden>There is no confirmation email. This page is your record, and it will still be here if you come back in this browser.</p>
             <details class="copy" id="thanks-copy" hidden><summary>Read what you sent</summary><dl class="answers" id="thanks-answers"></dl></details>
             <p class="row" id="thanks-actions" hidden><button type="button" class="btn small line" id="thanks-copy-btn" hidden>Copy my answers</button> <button type="button" class="btn small line" id="thanks-fix">Fix something and send again</button></p>
@@ -804,7 +805,7 @@
 
       var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
       // The profile line takes LinkedIn, or another page about the person.
-      var LINK = /^(https?:\/\/)?([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}(\/\S*)?$/i;
+      var LINK = /^(https?:\/\/)?([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}([\/?#]\S*)?$/i;
       var ON_LINKEDIN = /^(https?:\/\/)?([a-z0-9-]+\.)*linkedin\.com(\/|$)/i;
       var LINKEDIN_PROFILE = /^(https?:\/\/)?([a-z0-9-]+\.)*linkedin\.com\/(in|pub)\/[^\/\s?#]+/i;
       var BAD_LINK = 'Please enter a link, for example linkedin.com/in/yourname or your own site.';
@@ -997,7 +998,8 @@
         byId('thanks-when').hidden = false;
         // Whether an email follows is said once, at the moment of sending.
         byId('thanks-receipt').hidden = !(fresh && record.receipt);
-        byId('thanks-noreceipt').hidden = !(fresh && !record.receipt);
+        byId('thanks-again').hidden = !(fresh && record.again);
+        byId('thanks-noreceipt').hidden = !(fresh && !record.receipt && !record.again);
         listAnswers(byId('thanks-answers'), answers);
         byId('thanks-copy').hidden = false;
         byId('thanks-actions').hidden = false;
@@ -1062,6 +1064,7 @@
         byId('thanks-copy').hidden = true;
         byId('thanks-actions').hidden = true;
         byId('thanks-receipt').hidden = true;
+        byId('thanks-again').hidden = true;
         byId('thanks-noreceipt').hidden = true;
         byId('thanks-when').hidden = true;
         byId('forget-undo').hidden = false;
@@ -1491,7 +1494,15 @@
       function sent(data) {
         var answers = {};
         names.forEach(function (name) { answers[name] = data[name]; });
-        var record = { at: Date.now(), answers: answers, receipt: body.getAttribute('data-receipt') === 'on' };
+        /* The service sends one receipt per address per day, so a correction
+           sent the same day gets none. The page must not promise one. */
+        var now = Date.now();
+        var on = body.getAttribute('data-receipt') === 'on';
+        var earlier = read(SENT, KEEP_SENT_MS);
+        var lastReceipt = earlier && (earlier.receiptAt || (earlier.receipt ? earlier.at : 0));
+        var sameAddress = Boolean(earlier) && String(earlier.answers.email || '').toLowerCase() === String(data.email || '').toLowerCase();
+        var again = on && sameAddress && Boolean(lastReceipt) && now - lastReceipt < DAY_MS;
+        var record = { at: now, answers: answers, receipt: on && !again, again: again, receiptAt: on ? (again ? lastReceipt : now) : 0 };
         drop(DRAFT);
         write(SENT, record);
         tried = false;
@@ -1523,7 +1534,10 @@
       byId('resend-cancel').addEventListener('click', function () {
         var record = read(SENT, KEEP_SENT_MS);
         drop(DRAFT);
-        if (record) showSent(record, true, false);
+        if (!record) return;
+        showSent(record, false, false);
+        section.scrollIntoView({ block: 'start' });
+        thanks.focus({ preventScroll: true });
       });
 
       // ----- start over: asks first, and can be undone for a minute -----

@@ -45,7 +45,7 @@ import {
 import { DECISION_DATE, SIGN_OFF, draftUrls, receiptEmail } from './emails.js';
 import { INTRO_STATUS_LABELS, assertMember, newIntroduction, setIntroReason, setIntroStatus } from './introductions.js';
 import { MailError, createMailer } from './mailer.js';
-import { MemoryStore, FirestoreStore } from './store.js';
+import { LIST_LIMIT, MemoryStore, FirestoreStore } from './store.js';
 import {
   AuthError,
   SESSION_HOURS,
@@ -402,7 +402,8 @@ export async function createApp({
 
   async function listApplications(req, res) {
     const admin = requireAdmin(req);
-    const all = (await store.list()).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+    const found = (await store.list()).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+    const all = found.slice(0, LIST_LIMIT);
     const perEmail = new Map();
     for (const a of all) perEmail.set(a.emailKey, (perEmail.get(a.emailKey) || 0) + 1);
     const list = {
@@ -418,6 +419,9 @@ export async function createApp({
       // The name every draft is signed with, so the page can say so to a
       // reviewer who is not that person. Only signed-in reviewers get it.
       signOff: SIGN_OFF,
+      // True when the store had more than the view is sent: older ones exist but are not listed.
+      cutOff: found.length > LIST_LIMIT,
+      listLimit: LIST_LIMIT,
     };
     // Every answer of every applicant is in here, so it is sent compressed to a browser that takes it.
     const body = Buffer.from(JSON.stringify(list));
@@ -556,9 +560,11 @@ export async function createApp({
   ];
 
   return async function handler(req, res) {
-    const url = new URL(req.url, 'http://localhost');
-    const path = url.pathname;
+    // Parsed here by hand: `new URL` throws on a path like `//`, and a throw
+    // outside the try below would end the process.
+    const path = String(req.url || '').split(/[?#]/)[0];
     try {
+      if (!path.startsWith('/') || path.startsWith('//')) throw new HttpError(400, 'bad_request');
       if (path === '/health') return send(res, 200, { ok: true });
 
       if (path === '/api/apply') {
@@ -602,11 +608,29 @@ export async function createApp({
       }
       throw new HttpError(404, 'not_found');
     } catch (err) {
-      if (err instanceof HttpError) return send(res, err.status, { ok: false, error: err.code }, err.extra.cors || {});
+      // A failure on the public form still carries the CORS headers, so the
+      // page can read the answer instead of seeing a blocked reply.
+      let cors = {};
+      if (path === '/api/apply') {
+        try { cors = corsHeaders(req); } catch { cors = {}; }
+      }
+      if (err instanceof HttpError) return send(res, err.status, { ok: false, error: err.code }, { ...cors, ...(err.extra.cors || {}) });
       if (err instanceof DomainError) return send(res, err.status, { ok: false, error: err.code, message: err.message });
       log.error(JSON.stringify({ event: 'error', at: now().toISOString(), path, message: String(err && err.message) }));
-      return send(res, 500, { ok: false, error: 'server_error' });
+      return send(res, 500, { ok: false, error: 'server_error' }, cors);
     }
+  };
+}
+
+// Nothing a request does may end the process: anything the handler lets
+// through is logged and answered.
+export function guarded(handler, log = console) {
+  return (req, res) => {
+    Promise.resolve().then(() => handler(req, res)).catch((err) => {
+      log.error(JSON.stringify({ event: 'error', at: new Date().toISOString(), message: String(err && err.message) }));
+      if (!res.headersSent) res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end('{"ok":false,"error":"server_error"}');
+    });
   };
 }
 
@@ -634,7 +658,7 @@ export async function main(env = process.env) {
       : new MemoryStore({ file: cfg.dataFile ? cfg.dataFile.replace(/(\.json)?$/, '.introductions.json') : '' });
   const verifyIdToken = createIdTokenVerifier({ clientId: cfg.googleClientId, getKeys: googleKeySource() });
   const handler = await createApp({ cfg, store, introStore, verifyIdToken });
-  createServer(handler).listen(cfg.port, () => {
+  createServer(guarded(handler)).listen(cfg.port, () => {
     console.info(JSON.stringify({ event: 'listening', port: cfg.port, store: cfg.store, production: cfg.production }));
   });
 }

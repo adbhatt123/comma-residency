@@ -302,3 +302,26 @@ test('the three decisions keep fixed places, and going back is kept apart from t
   // The sign-off note is its own line, so the phone bar keeps it.
   assert.match(js, /h\('p', \{ class: 'meta nudge signed' \}, signedHint\(\)\)/);
 });
+
+test('the review view is told when the list was cut off, and not otherwise', async () => {
+  const { LIST_LIMIT } = await import('../src/store.js');
+  const app = await boot();
+  await app.apply(valid());
+  const cookie = app.cookieFor(ADMIN);
+  const first = await (await app.call('GET', '/api/applications', { cookie })).json();
+  assert.equal(first.cutOff, false);
+  assert.equal(first.listLimit, LIST_LIMIT);
+  const [one] = await app.store.list();
+  const many = (n) => async () => Array.from({ length: n }, (_, i) => ({ ...one, id: `${String(i).padStart(8, '0')}-0000-4000-8000-000000000000` }));
+  app.store.list = many(LIST_LIMIT);
+  const exact = await (await app.call('GET', '/api/applications', { cookie })).json();
+  assert.equal(exact.cutOff, false, 'exactly the limit hides nothing');
+  assert.equal(exact.applications.length, LIST_LIMIT);
+  app.store.list = many(LIST_LIMIT + 1);
+  const full = await (await app.call('GET', '/api/applications', { cookie })).json();
+  assert.equal(full.cutOff, true);
+  assert.equal(full.applications.length, LIST_LIMIT);
+  const js = await readFile(new URL('../public/review.js', import.meta.url), 'utf8');
+  assert.match(js, /Only the newest \$\{state\.cutOff\.toLocaleString\('en-US'\)\} applications are shown/);
+  await app.close();
+});

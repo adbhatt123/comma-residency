@@ -386,3 +386,21 @@ test('what is left is counted in the words the top of the page uses', () => {
   // No count of raw fields is shown: sixteen answers is not what the page promised.
   assert.ok(!/' more'/.test(script));
 });
+
+test('the page takes a link with a query or a hash straight after the host, as the service does', async () => {
+  const page = await readFile(new URL('../../index.html', import.meta.url), 'utf8');
+  const source = /var LINK = (\/.+\/i);/.exec(page)[1];
+  const LINK = new RegExp(source.slice(1, source.lastIndexOf('/')), 'i');
+  for (const ok of ['example.com', 'https://janedoe.dev?utm_source=x', 'example.com#about', 'example.com/a?b=1']) assert.ok(LINK.test(ok), ok);
+  for (const bad of ['example', 'example.com:8080', 'two words.com', 'user@example.com']) assert.ok(!LINK.test(bad), bad);
+  // Cancelling a correction is not a fresh send: no receipt line, nothing claimed.
+  assert.match(page, /if \(!record\) return;\s*showSent\(record, false, false\);/);
+});
+
+test('a correction sent the same day does not promise a second receipt', async () => {
+  const page = await readFile(new URL('../../index.html', import.meta.url), 'utf8');
+  assert.match(page, /id="thanks-again" hidden>A second receipt is not sent on the same day\./);
+  assert.match(page, /var again = on && sameAddress && Boolean\(lastReceipt\) && now - lastReceipt < DAY_MS;/);
+  assert.match(page, /receipt: on && !again, again: again,/);
+  assert.match(page, /byId\('thanks-noreceipt'\)\.hidden = !\(fresh && !record\.receipt && !record\.again\);/);
+});

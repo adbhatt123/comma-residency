@@ -28,6 +28,7 @@
     seat: '', // one seat to look at, or all of them
     owing: '', // only the people still owed one thing: '' | 'invite' | 'email'
     signOff: '', // the name the drafts are signed with
+    cutOff: 0, // how many the list was cut at, when the service had more than it sends
     seatsOpen: false, // small screens tuck the seats away until asked
     open: new Set(),
     kept: new Set(), // just-decided applications stay in view until the tab changes
@@ -238,6 +239,7 @@
     state.numbers = data.numbers || {};
     state.seats = data.seats || [];
     state.signOff = data.signOff || '';
+    state.cutOff = data.cutOff ? Number(data.listLimit) || 0 : 0;
     state.intros = intro.introductions;
     state.introLabels = intro.statusLabels || state.introLabels;
   }
@@ -1674,7 +1676,7 @@
 
   document.addEventListener('keydown', (e) => {
     if (state.view !== 'list' || state.section !== 'applications') return;
-    if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented || e.isComposing) return;
+    if (typeof e.key !== 'string' || e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented || e.isComposing) return;
     const el = e.target instanceof Element ? e.target : null;
     const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
 
@@ -1906,7 +1908,9 @@
     const list = state.section === 'introductions' ? [] : visible();
     const body = state.section === 'introductions'
       ? introductionsView()
-      : [h('h2', { class: 'vh' }, 'Applications'), summary(), toolbar(), owingLine(), h('div', { id: 'list', tabindex: '-1' }, list.length ? h('ul', { class: 'apps' }, list.map(row)) : emptyState()), keysLine()];
+      : [h('h2', { class: 'vh' }, 'Applications'), summary(),
+        state.cutOff ? h('p', { class: 'message' }, `Only the newest ${state.cutOff.toLocaleString('en-US')} applications are shown. Older ones are on file but not listed here, so the counts above leave them out.`) : null,
+        toolbar(), owingLine(), h('div', { id: 'list', tabindex: '-1' }, list.length ? h('ul', { class: 'apps' }, list.map(row)) : emptyState()), keysLine()];
     root.replaceChildren(...[sections(), ...body].filter(Boolean));
     for (const area of root.querySelectorAll('textarea[data-fit]')) fit(area);
     markCut();

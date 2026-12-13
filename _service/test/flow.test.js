@@ -468,3 +468,58 @@ test('until Google sign-in is configured, nobody can get into the review view', 
   assert.equal(config.devLogin, false);
   await app.close();
 });
+
+test('a failed save or an oversized body still answers the page with CORS headers', async () => {
+  const app = await boot();
+  const headers = { 'Content-Type': 'application/json', Origin: SITE };
+  const create = app.store.create;
+  app.store.create = async () => { throw new Error('store down'); };
+  const failed = await fetch(`${app.base}/api/apply`, { method: 'POST', headers, body: JSON.stringify(valid()) });
+  app.store.create = create;
+  assert.equal(failed.status, 500);
+  assert.equal(failed.headers.get('access-control-allow-origin'), SITE);
+  const big = await fetch(`${app.base}/api/apply`, { method: 'POST', headers, body: JSON.stringify({ ...valid(), workingOn: 'x'.repeat(40_000) }) });
+  assert.equal(big.status, 413);
+  assert.equal(big.headers.get('access-control-allow-origin'), SITE);
+  const stranger = await fetch(`${app.base}/api/apply`, { method: 'POST', headers: { ...headers, Origin: 'https://elsewhere.example' }, body: JSON.stringify(valid()) });
+  assert.equal(stranger.status, 403);
+  assert.equal(stranger.headers.get('access-control-allow-origin'), null);
+  await app.close();
+});
+
+test('a path that cannot be parsed is refused, and the service keeps answering', async () => {
+  const { request } = await import('node:http');
+  const app = await boot();
+  const raw = (path) => new Promise((resolve, reject) => {
+    const { hostname, port } = new URL(app.base);
+    request({ hostname, port, path, method: 'GET' }, (res) => { res.resume(); res.on('end', () => resolve(res.statusCode)); }).on('error', reject).end();
+  });
+  for (const path of ['//', '//[', '//a:b:c', '///x']) assert.equal(await raw(path), 400, path);
+  assert.equal(await raw('/health?x=//'), 200);
+  assert.equal(await raw('/review#//'), 200);
+  assert.equal((await fetch(`${app.base}/health`)).status, 200);
+  await app.close();
+});
+
+test('a handler that throws is answered with a 500, and the server keeps going', async () => {
+  const { createServer } = await import('node:http');
+  const { guarded } = await import('../src/server.js');
+  const logged = [];
+  let calls = 0;
+  const server = createServer(guarded(async (req, res) => {
+    calls += 1;
+    if (calls === 1) throw new Error('boom');
+    if (calls === 2) return Promise.reject(new Error('later'));
+    res.end('fine');
+  }, { error: (line) => logged.push(line) }));
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  for (const _ of [1, 2]) {
+    const res = await fetch(base);
+    assert.equal(res.status, 500);
+    assert.deepEqual(await res.json(), { ok: false, error: 'server_error' });
+  }
+  assert.equal(await (await fetch(base)).text(), 'fine');
+  assert.equal(logged.length, 2);
+  await new Promise((r) => server.close(r));
+});
