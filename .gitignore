@@ -1,0 +1,9 @@
+.claude/
+.impeccable/
+.DS_Store
+node_modules/
+.data/
+.env
+env.yaml
+# Working notes for the design tool. Kept on the laptop, not in the public repo.
+PRODUCT.md

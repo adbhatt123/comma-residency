@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Link preview image for the residency page</title>
+<!-- The picture a link to residency.comma.vc shows in iMessage, LinkedIn and
+     other apps. To remake og.png after a change, open this file at 1200 x 630
+     and save a screenshot as og.png beside index.html (see _service/README.md). -->
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; }
+  body { background: #011f5b; color: #fff; font-family: "Libre Franklin", "Helvetica Neue", Arial, sans-serif; overflow: hidden; }
+  .frame { position: relative; width: 1200px; height: 630px; padding: 64px 72px; display: grid; grid-template-columns: 600px 1fr; gap: 48px; align-items: center; }
+  .mark { position: absolute; top: 56px; left: 72px; font-size: 26px; font-weight: 800; letter-spacing: -0.01em; }
+  .mark span { margin-left: 14px; font-weight: 400; color: #d3daeb; }
+  h1 { font-size: 86px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
+  p { margin-top: 22px; font-size: 36px; line-height: 1.25; letter-spacing: -0.01em; }
+  svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .st { stroke: rgba(255, 255, 255, 0.3); stroke-width: 2; fill: none; }
+  .bway { stroke: rgba(255, 255, 255, 0.46); stroke-width: 2.5; }
+  .block { stroke: #fff; stroke-width: 6; stroke-linecap: round; }
+  text { font: 800 40px "Libre Franklin", "Helvetica Neue", Arial, sans-serif; fill: #fff; paint-order: stroke; stroke: #011f5b; stroke-width: 14px; stroke-linejoin: round; }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="mark">Comma Capital<span>Residency, Winter 2027</span></div>
+    <div>
+      <h1>Before you start the company,</h1>
+      <p>spend a quarter in New York.</p>
+    </div>
+    <svg viewBox="60 20 640 440" aria-hidden="true">
+      <path class="st" d="M0 56H780"/><path class="st" d="M0 149H780"/><path class="st" d="M0 243H780"/><path class="st" d="M0 336H780"/><path class="st" d="M0 429H780"/>
+      <path class="st" d="M110 12V470"/><path class="st" d="M390 12V470"/><path class="st" d="M670 12V470"/>
+      <path class="st bway" d="M505 12L630 470"/>
+      <path class="block" d="M110 243H390"/>
+      <circle cx="214" cy="216" r="24" fill="#fff"/>
+      <path d="M238 216c0 38.4-19.2 60.8-48 72 16-16 24-32 24-48z" fill="#fff"/>
+      <text x="250" y="180" text-anchor="middle">263 W 38th St</text>
+    </svg>
+  </div>
+</body>
+</html>

@@ -1,0 +1,272 @@
+// The rules of the residency application flow, kept free of HTTP and storage so they can
+// be read and tested on their own.
+//
+// These things are deliberately separate:
+//   1. applying        creates a record with status "pending" and nothing else.
+//                      The service emails the applicant a short receipt, which
+//                      says we have it and nothing more. An application that
+//                      trips the form's spam check is kept too, marked for a
+//                      reviewer, and gets no receipt
+//   2. the intro call  an optional stage: a reviewer moves the application to
+//                      "call", invites the applicant to a short call by email,
+//                      and records that the invite went out
+//   3. approval        an admin decision, recorded with who and when. It can
+//                      follow a call or skip it. After deciding, a reviewer
+//                      emails the applicant a welcome or a decline note and
+//                      records that it went out
+//   4. invitation      a later, explicit admin step that is only possible once
+//                      the application is approved
+//
+// One invariant ties them together: a Slack invitation can only be on record
+// while the application is approved. A call, however it goes, grants nothing.
+
+export const STATUSES = ['pending', 'call', 'approved', 'declined'];
+// The keys are the stored values and never change. The labels are what a reviewer reads.
+export const STATUS_LABELS = { pending: 'New', call: 'Call', approved: 'Offer made', declined: 'Not this time' };
+export const INVITATION_STATUSES = ['not_sent', 'sent', 'joined'];
+export const NOTES_LIMIT = 5000;
+
+export class DomainError extends Error {
+  constructor(code, message, status = 400) {
+    super(message);
+    this.code = code;
+    this.status = status;
+  }
+}
+
+// Two reviewers share one list, so a page can be showing old news. The review
+// page says which version of an application it last saw, and a change made on
+// top of an older one is refused, so nobody decides without the other's latest.
+// Only what reviewers did counts: the receipt the service records by itself
+// right after someone applies must not make a reviewer's first click bounce.
+export const versionOf = (app) => (app.history || []).filter((e) => e.by !== 'applicant' && e.by !== 'service').length;
+
+export function assertSeen(app, seen) {
+  if (seen === undefined || seen === null) return; // older callers say nothing, and are let through
+  if (seen !== versionOf(app)) {
+    throw new DomainError(
+      'changed_elsewhere',
+      'Someone else changed this application after your page loaded it, so nothing was changed. It now shows the latest. Check it, then press again if it still applies.',
+      409,
+    );
+  }
+}
+
+// Notes are checked on their own: the other reviewer making a decision is no
+// reason to refuse a note, but writing over a note you have not read is.
+export function assertNotesSeen(app, seenAt) {
+  if (seenAt === undefined) return;
+  if ((app.notes.updatedAt || null) !== (seenAt || null)) {
+    throw new DomainError(
+      'notes_changed',
+      'The notes were edited by someone else while you were writing, so yours were not saved. Their version is shown above the box. Yours is still in the box: bring across what you need, then save again.',
+      409,
+    );
+  }
+}
+
+// The automatic "we got it" email. Null until the service has sent it.
+const noReceipt = () => ({ sentAt: null });
+export const receiptOf = (app) => app.receipt || noReceipt();
+
+// Recorded by the service itself, never by an applicant or a reviewer.
+export function recordReceipt(app, nowIso) {
+  app.receipt = { sentAt: nowIso };
+  app.history.push({ at: nowIso, by: 'service', action: 'receipt' });
+  return app;
+}
+
+const noCallInvite = () => ({ inviteSentBy: null, inviteSentAt: null });
+
+// The call invite record, also for applications saved before the call stage existed.
+export const callOf = (app) => app.call || noCallInvite();
+
+// The email that follows a decision, and the decision it belongs to.
+export const DECISION_EMAIL_STATUS = { welcome: 'approved', decline: 'declined' };
+const noEmail = () => ({ sentBy: null, sentAt: null });
+const noEmails = () => ({ welcome: noEmail(), decline: noEmail() });
+
+// The record of those emails, also for applications saved before it existed.
+export const emailsOf = (app) => ({ ...noEmails(), ...(app.emails || {}) });
+
+// The form has a field people never see (see TRAP_FIELDS in server.js). When
+// something fills it in, that is usually a bot, but a browser's autofill can do
+// it for a real person too. So the application is kept and marked, and a
+// reviewer decides. Nothing is ever dropped without a person seeing it.
+export const spamCheckOf = (app) => ({ tripped: false, ...(app.spamCheck || {}) });
+
+export function newApplication(values, nowIso, id, { spamCheck = false } = {}) {
+  return {
+    id,
+    schema: 1,
+    createdAt: nowIso,
+    answers: { ...values },
+    emailKey: values.email.toLowerCase(),
+    status: 'pending',
+    spamCheck: { tripped: Boolean(spamCheck) },
+    review: null,
+    notes: { text: '', updatedBy: null, updatedAt: null },
+    receipt: noReceipt(),
+    call: noCallInvite(),
+    emails: noEmails(),
+    invitation: {
+      status: 'not_sent',
+      method: null,
+      sentBy: null,
+      sentAt: null,
+      joinedRecordedBy: null,
+      joinedAt: null,
+    },
+    history: [{ at: nowIso, by: 'applicant', action: 'submitted', ...(spamCheck ? { spamCheck: 'tripped' } : {}) }],
+  };
+}
+
+export function setStatus(app, status, admin, nowIso) {
+  if (!STATUSES.includes(status)) {
+    throw new DomainError('invalid_status', 'Status must be pending, call, approved or declined.');
+  }
+  if (app.status === status) return app;
+  if (app.invitation.status !== 'not_sent') {
+    throw new DomainError(
+      'invitation_on_record',
+      'A Slack invitation is on record for this applicant. Revoke it in Slack and clear the record before changing the decision.',
+      409,
+    );
+  }
+  app.history.push({ at: nowIso, by: admin, action: 'status', from: app.status, to: status });
+  app.status = status;
+  app.review = { by: admin, at: nowIso };
+  return app;
+}
+
+export function setNotes(app, text, admin, nowIso) {
+  if (typeof text !== 'string') throw new DomainError('invalid_notes', 'Notes must be text.');
+  const value = text.replace(/\r\n?/g, '\n').trim();
+  if (value.length > NOTES_LIMIT) {
+    throw new DomainError('notes_too_long', `Notes must be under ${NOTES_LIMIT.toLocaleString('en-US')} characters.`);
+  }
+  if (value === app.notes.text) return app;
+  app.notes = { text: value, updatedBy: admin, updatedAt: nowIso };
+  app.history.push({ at: nowIso, by: admin, action: 'notes' });
+  return app;
+}
+
+// The email inviting an applicant to a short intro call. A reviewer sends it
+// from their own inbox, then records it here so the other reviewers know.
+// action: "sent"   the invite has gone out. Only at the call stage.
+//         "clear"  the record was made by mistake
+export function recordCallInvite(app, action, admin, nowIso) {
+  const call = callOf(app);
+
+  if (action === 'clear') {
+    if (!call.inviteSentAt) return app;
+    app.history.push({ at: nowIso, by: admin, action: 'call_invite', from: 'sent', to: 'not_sent' });
+    app.call = noCallInvite();
+    return app;
+  }
+
+  if (action === 'sent') {
+    if (app.status !== 'call') {
+      throw new DomainError('not_at_call_stage', 'Move this application to the call stage before recording a call invite.', 409);
+    }
+    if (call.inviteSentAt) {
+      throw new DomainError('already_recorded', 'A call invite is already on record for this applicant.', 409);
+    }
+    app.history.push({ at: nowIso, by: admin, action: 'call_invite', from: 'not_sent', to: 'sent' });
+    app.call = { inviteSentBy: admin, inviteSentAt: nowIso };
+    return app;
+  }
+
+  throw new DomainError('invalid_action', 'Action must be sent or clear.');
+}
+
+// The welcome that follows an approval and the note that follows a decline.
+// A reviewer sends it from their own inbox, then records it here.
+// kind:   "welcome" only for an approved application
+//         "decline" only for a declined one
+// action: "sent" or "clear"
+// A record stays if the decision later changes, because the email did go out.
+export function recordDecisionEmail(app, kind, action, admin, nowIso) {
+  if (!Object.hasOwn(DECISION_EMAIL_STATUS, kind)) {
+    throw new DomainError('invalid_email', 'Email must be welcome or decline.');
+  }
+  const emails = emailsOf(app);
+
+  if (action === 'clear') {
+    if (!emails[kind].sentAt) return app;
+    app.history.push({ at: nowIso, by: admin, action: 'email', kind, from: 'sent', to: 'not_sent' });
+    app.emails = { ...emails, [kind]: noEmail() };
+    return app;
+  }
+
+  if (action === 'sent') {
+    const needed = DECISION_EMAIL_STATUS[kind];
+    if (app.status !== needed) {
+      // Worded the way the review page names the two emails and the two stages.
+      throw new DomainError(
+        'wrong_status',
+        kind === 'welcome'
+          ? `An offer email can only be recorded for someone under ${STATUS_LABELS.approved}, so nothing was changed.`
+          : `A not this time email can only be recorded for someone under ${STATUS_LABELS.declined}, so nothing was changed.`,
+        409,
+      );
+    }
+    if (emails[kind].sentAt) {
+      throw new DomainError(
+        'already_recorded',
+        `${kind === 'welcome' ? 'An offer email' : 'A not this time email'} is already on record for this applicant.`,
+        409,
+      );
+    }
+    app.history.push({ at: nowIso, by: admin, action: 'email', kind, from: 'not_sent', to: 'sent' });
+    app.emails = { ...emails, [kind]: { sentBy: admin, sentAt: nowIso } };
+    return app;
+  }
+
+  throw new DomainError('invalid_action', 'Action must be sent or clear.');
+}
+
+// action: "sent"   an admin has invited this one email address in Slack
+//         "joined" the applicant accepted and is in the workspace
+//         "clear"  the record was made by mistake, or the invitation was revoked
+export function recordInvitation(app, action, admin, nowIso, method = 'manual') {
+  const inv = app.invitation;
+
+  if (action === 'clear') {
+    if (inv.status === 'not_sent') return app;
+    app.history.push({ at: nowIso, by: admin, action: 'invitation', from: inv.status, to: 'not_sent' });
+    app.invitation = {
+      status: 'not_sent',
+      method: null,
+      sentBy: null,
+      sentAt: null,
+      joinedRecordedBy: null,
+      joinedAt: null,
+    };
+    return app;
+  }
+
+  if (app.status !== 'approved') {
+    throw new DomainError('not_approved', `Only someone under ${STATUS_LABELS.approved} can be invited to Slack.`, 409);
+  }
+
+  if (action === 'sent') {
+    if (inv.status !== 'not_sent') {
+      throw new DomainError('already_recorded', 'An invitation is already on record for this applicant.', 409);
+    }
+    app.history.push({ at: nowIso, by: admin, action: 'invitation', from: 'not_sent', to: 'sent', method });
+    app.invitation = { ...inv, status: 'sent', method, sentBy: admin, sentAt: nowIso };
+    return app;
+  }
+
+  if (action === 'joined') {
+    if (inv.status !== 'sent') {
+      throw new DomainError('not_invited', 'Record the invitation before marking the applicant as joined.', 409);
+    }
+    app.history.push({ at: nowIso, by: admin, action: 'invitation', from: 'sent', to: 'joined' });
+    app.invitation = { ...inv, status: 'joined', joinedRecordedBy: admin, joinedAt: nowIso };
+    return app;
+  }
+
+  throw new DomainError('invalid_action', 'Action must be sent, joined or clear.');
+}

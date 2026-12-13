@@ -1,0 +1,700 @@
+/* Review view. Comma's navy on a cool grey, set up as a working tool: system
+   type for the interface, a serif for what applicants wrote. Three shapes,
+   one job each: underlined words filter the list, pills show a status,
+   rectangles act. The one filled rectangle is always the step to do next. */
+
+:root {
+  --ground: #f5f6f9;
+  --surface: #ffffff;
+  --ink: #011f5b;
+  --ink-soft: #3b4a70;
+  --line: #d6dae5;
+  --field-line: #7c88a8;
+  --accent: #325ffa;
+  --accent-ink: #1f3fc4;
+  --primary-hover: #0b2f7a;
+  --row-hover: rgba(1, 31, 91, 0.045);
+  --warn: #b3401e;
+  --warn-ink: #8f3014;
+  --warn-text: #6e2a15;
+  --warn-fill: #fbeee8;
+  --warn-tint: rgba(179, 64, 30, 0.07);
+  --placeholder: #5a6788;
+
+  --ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+
+  /* Five sizes, each a clear step from the next. */
+  --text-s: 0.875rem;   /* labels, counts, dates, the small print */
+  --text-m: 1rem;       /* the interface */
+  --text-l: 1.125rem;   /* what applicants wrote, and the line that says who is waiting */
+  --text-xl: 1.375rem;  /* the name of the tool */
+  --text-xxl: 1.75rem;  /* the sign-in heading */
+
+  --radius: 4px;
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+  --page-width: 72rem;
+  --measure: 65ch;
+  --layer-pinned: 10; /* the decision bar on small screens */
+  --layer-cue: 20;    /* the line that shows for a moment at the foot of the window */
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--ground);
+  color: var(--ink);
+  font: var(--text-m)/1.5 var(--ui);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, p, ul, ol, dl, dd { margin: 0; }
+h1, h2, h3, h4 { font: inherit; }
+ul, ol { padding: 0; list-style: none; }
+[hidden] { display: none !important; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+a { color: inherit; text-underline-offset: 0.18em; }
+a:hover { color: var(--accent-ink); }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- top bar: its edges line up with the page below ---------- */
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1.5rem;
+  padding: 0.4rem max(var(--gutter), calc(50% - var(--page-width) / 2 + var(--gutter)));
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; padding-block: 0.6rem; font: inherit; }
+.brand-name { font: 500 var(--text-xl)/1 var(--serif); letter-spacing: -0.01em; }
+.brand-where { color: var(--ink-soft); }
+.who { display: flex; align-items: center; gap: 0.75rem; min-width: 0; color: var(--ink-soft); font-size: var(--text-s); }
+.who span { overflow-wrap: anywhere; }
+
+main {
+  width: min(100%, var(--page-width));
+  margin: 0 auto;
+  padding: clamp(1.25rem, 4vw, 2.25rem) var(--gutter) 5rem;
+}
+
+.loading { color: var(--ink-soft); }
+
+/* ---------- controls ---------- */
+
+button { font: inherit; color: inherit; cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: 0.55; }
+/* Switched off while a request is out, without losing focus. */
+[aria-disabled="true"] { cursor: default; opacity: 0.55; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+.btn:hover:not(:disabled):not([aria-disabled="true"]) { border-color: var(--ink); color: var(--ink); }
+.btn:active:not(:disabled):not([aria-disabled="true"]) { background: var(--ground); }
+.btn.primary { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+.btn.primary:hover:not(:disabled):not([aria-disabled="true"]) { background: var(--primary-hover); border-color: var(--primary-hover); color: var(--ground); }
+.btn .out { font-size: var(--text-s); }
+/* Where this person stands now, in the place its button would be. It marks, it does not act:
+   no edge to press, a tint for a ground, and the word the status pill uses. */
+.btn.here { border-color: transparent; background: var(--row-hover); color: var(--ink-soft); font-weight: 600; cursor: default; }
+
+/* A button that reads as a link. Its box is taller than its words, so it is easy to hit. */
+.link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.75rem;
+  padding: 0.15rem 0.3rem;
+  margin: -0.15rem -0.3rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.link:hover:not([aria-disabled="true"]) { color: var(--accent-ink); }
+/* One that stands on its own gets a full-size place to press, around its words, without moving anything. */
+.link.roomy::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 2.75rem);
+  height: 2.75rem;
+  transform: translate(-50%, -50%);
+}
+#sign-out { padding-inline: 0.5rem; margin-right: -0.5rem; }
+
+input[type="search"], input[type="email"], input[type="text"], select, textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+input::placeholder, textarea::placeholder { color: var(--placeholder); opacity: 1; }
+textarea { min-height: 6.5rem; max-height: 60vh; resize: vertical; line-height: 1.45; field-sizing: content; }
+
+.message {
+  max-width: var(--measure);
+  margin-top: 0.75rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--warn);
+  border-radius: var(--radius);
+  background: var(--warn-fill);
+  color: var(--warn-text);
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.4em;
+  padding: 0 0.3em;
+  border: 1px solid var(--field-line);
+  border-radius: 3px;
+  font: inherit;
+  text-align: center;
+}
+
+/* ---------- sign-in ---------- */
+
+.gate { max-width: 30rem; padding-top: 8vh; }
+.gate h2 { font: 500 var(--text-xxl)/1.2 var(--serif); letter-spacing: -0.01em; }
+.gate p { margin-top: 0.75rem; color: var(--ink-soft); }
+.gate .message { margin: 0 0 1.25rem; color: var(--warn-text); }
+.gate .google { margin-top: 1.5rem; min-height: 2.75rem; }
+.gate form { display: flex; gap: 0.5rem; margin-top: 1.5rem; }
+.gate .dev-note { font-size: var(--text-s); }
+
+/* ---------- sections ---------- */
+
+.views { display: flex; gap: 1.5rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--line); }
+.view {
+  padding: 0 0 0.6rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: none;
+  color: var(--ink-soft);
+}
+.view:hover { color: var(--ink); }
+.view[aria-pressed="true"] { border-bottom-color: var(--ink); color: var(--ink); font-weight: 600; }
+.count { margin-left: 0.4rem; font-size: var(--text-s); font-weight: 400; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+
+/* ---------- who is waiting, how fresh this is, and the five seats ---------- */
+
+/* One run of elements, in the order they are read: the sentence, the seats
+   toggle (small screens only), the freshness line, the seats. */
+.summary { display: grid; grid-template-columns: minmax(0, 1fr); align-items: baseline; gap: 0.25rem 2rem; margin-bottom: 0.75rem; }
+.waiting { color: var(--ink-soft); text-wrap: pretty; }
+.waiting strong { color: var(--ink); font-size: var(--text-l); font-weight: 600; }
+/* Each count in the sentence is a way in to those people. */
+.waiting .link { z-index: 1; color: var(--ink); }
+.waiting .link:hover { color: var(--accent-ink); }
+.fresh { display: flex; align-items: baseline; gap: 0.75rem; color: var(--ink-soft); font-size: var(--text-s); }
+@media (min-width: 40.001rem) and (max-width: 52rem) {
+  /* Under the sentence, with room around Refresh for a full-size place to press. */
+  .fresh { margin-top: 0.4rem; }
+}
+@media (min-width: 52.001rem) {
+  /* The freshness line has a width of its own, so its words can change without moving the list. */
+  .summary { grid-template-columns: minmax(0, 1fr) 17rem; }
+  .fresh { justify-content: flex-end; white-space: nowrap; }
+  .seats { grid-column: 1 / -1; }
+}
+
+/* Seats filter the list the same way the stages do: words, with a line under the one in use. */
+.seats { display: grid; grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr)); gap: 0 1.5rem; margin-top: 0.5rem; }
+.seat {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 0.05rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  text-align: left;
+}
+.seat-name { font-weight: 500; text-decoration: underline; text-decoration-color: var(--field-line); text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+.seat:hover .seat-name { color: var(--accent-ink); }
+.seat[aria-pressed="true"] { border-bottom-color: var(--ink); }
+.seat[aria-pressed="true"] .seat-name { font-weight: 600; }
+.seat-counts { color: var(--ink-soft); font-size: var(--text-s); font-variant-numeric: tabular-nums; }
+.seat-counts.some { color: var(--ink); font-weight: 600; }
+.seats-toggle { display: none; }
+.seats-said { color: var(--ink); white-space: nowrap; }
+.seats-said.over .link { color: var(--warn-ink); font-weight: 600; }
+/* The seats wait behind one line until asked for, at every width. */
+.seats[data-open="false"] { display: none; }
+/* A warning before a decision: boxed, so it cannot be read as one more line of small print. */
+.panel .meta.caution { margin-top: 0.6rem; padding: 0.5rem 0.7rem; border: 1px solid var(--warn); border-radius: var(--radius); background: var(--warn-fill); color: var(--warn-text); font-size: var(--text-m); font-weight: 500; }
+#list:focus { outline: none; }
+/* For keyboards: past the filters, straight to the people. Out of sight until it has focus. */
+.skip { position: absolute; left: 1rem; top: 0.5rem; z-index: var(--layer-cue); padding: 0.6rem 0.9rem; border: 1px solid var(--ink); border-radius: 4px; background: var(--surface); color: var(--ink); font-weight: 600; transform: translateY(-300%); }
+.skip:focus { transform: none; }
+
+@media (max-width: 40rem) {
+  /* Small screens tuck the seats behind one line, and list them one to a line.
+     The toggle and the freshness line share a line when both fit. */
+  .summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 0.5rem; }
+  .waiting, .seats { flex: 1 1 100%; }
+  .seats-said { display: none; }
+  /* The freshness line is the one piece of small print here that stays at 13px, so it keeps its place beside the seats toggle. */
+  .fresh { gap: 0.5rem; font-size: 0.8125rem; }
+  .seats-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-weight: 500;
+    text-align: left;
+  }
+  .seats-toggle::after {
+    content: "";
+    width: 0.4rem;
+    height: 0.4rem;
+    border-right: 2px solid var(--ink-soft);
+    border-bottom: 2px solid var(--ink-soft);
+    transform: translateY(-0.12rem) rotate(45deg);
+  }
+  .seats-toggle[aria-expanded="true"]::after { transform: translateY(0.1rem) rotate(-135deg); }
+  .seats { grid-template-columns: minmax(0, 1fr); margin-top: 0; }
+  .seat { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem; }
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  margin-bottom: 0.25rem;
+}
+.filters { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+.filter {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0.6rem 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--ink-soft);
+  text-align: left;
+}
+.filter:hover { color: var(--ink); }
+.filter[aria-pressed="true"] { border-bottom-color: var(--ink); color: var(--ink); font-weight: 600; }
+.toolbar .search { flex: 0 1 21rem; margin-bottom: 0.5rem; }
+@media (max-width: 40rem) {
+  .toolbar .search { flex: 1 1 100%; }
+}
+
+.empty { padding: 2.5rem 0.25rem 3rem; border-top: 1px solid var(--line); color: var(--ink-soft); }
+.empty-text { max-width: 34rem; }
+.empty strong { display: block; margin-bottom: 0.25rem; color: var(--ink); font-size: var(--text-l); }
+/* The way out sits on a line of its own, under the words. */
+.empty .btn { display: flex; width: fit-content; margin-top: 1rem; }
+
+/* The keys, in a quiet line under the list, with the switch that turns them off. */
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.15rem 1.5rem;
+  margin-top: 1.5rem;
+  color: var(--ink-soft);
+  font-size: var(--text-s);
+}
+/* A phone has no J key. */
+@media (hover: none) and (pointer: coarse) {
+  .keys { display: none; }
+}
+
+/* The list is showing only the people owed one thing, and this is the way out. */
+.owing { margin-bottom: 0.6rem; font-weight: 500; }
+.owing .link { font-weight: 400; }
+
+/* A line that shows for a moment at the foot of the window: the end of the
+   list, a key that had nothing to act on. */
+.cue {
+  position: fixed;
+  left: 50%;
+  bottom: 1.25rem;
+  z-index: var(--layer-cue);
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--gutter));
+  transform: translateX(-50%);
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--text-s);
+  pointer-events: none;
+}
+
+/* ---------- list ---------- */
+
+.apps { border-top: 1px solid var(--line); }
+.app { border-bottom: 1px solid var(--line); }
+
+.row {
+  display: grid;
+  grid-template-columns: 0.75rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.3rem 0.9rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.85rem 0.25rem;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.row:hover, .row[aria-expanded="true"] { background: var(--row-hover); }
+/* A small arrow says the row opens, and turns when it has. */
+.row::before {
+  content: "";
+  justify-self: center;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 2px solid var(--ink-soft);
+  border-bottom: 2px solid var(--ink-soft);
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+}
+.row[aria-expanded="true"]::before { transform: translateY(-0.1rem) rotate(45deg); }
+
+/* Closed, a row is one line: the name in full, and what follows gives way first. */
+.row-who { display: flex; align-items: baseline; gap: 0.6rem; min-width: 0; }
+.row-name { flex: 0 1 auto; min-width: 0; max-width: 70%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.row-meta { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-soft); }
+/* Open, it shows everything. */
+.row[aria-expanded="true"] .row-who { flex-wrap: wrap; }
+.row[aria-expanded="true"] .row-name,
+.row[aria-expanded="true"] .row-meta { flex: 0 1 auto; max-width: 100%; overflow: visible; white-space: normal; overflow-wrap: anywhere; }
+
+.row-side { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.4rem 0.6rem; }
+.row-date { color: var(--ink-soft); font-size: var(--text-s); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.row-note { grid-column: 2 / -1; color: var(--ink-soft); font-size: var(--text-s); overflow-wrap: anywhere; }
+
+@media (max-width: 40rem) {
+  /* One column, and nothing is cut: the name, then what follows, then the status. */
+  .row { grid-template-columns: 0.75rem minmax(0, 1fr); align-items: start; }
+  .row::before { margin-top: 0.5rem; }
+  .row-who { display: block; }
+  .row-name, .row-meta { display: block; max-width: 100%; overflow: visible; white-space: normal; overflow-wrap: anywhere; }
+  /* Closed, what follows the name keeps to two lines. Open, it is all there. */
+  .row[aria-expanded="false"] .row-meta { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+  .row-side { grid-column: 2; justify-content: flex-start; }
+}
+
+/* A status is a small pill. Nothing else on the page is this shape. */
+.chip {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border: 1px solid var(--field-line);
+  border-radius: 999px;
+  font-size: var(--text-s);
+  font-weight: 400;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.chip.pending { border-color: var(--accent); color: var(--accent-ink); }
+.chip.call { border-color: var(--ink); color: var(--ink); font-weight: 600; }
+.chip.approved { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+.chip.declined { border-color: var(--ink-soft); color: var(--ink-soft); }
+.chip.quiet { border-style: dashed; border-color: var(--ink-soft); color: var(--ink-soft); }
+.chip.warn { background: var(--warn-ink); border-color: var(--warn-ink); color: var(--ground); }
+
+/* ---------- one application ---------- */
+
+.detail { padding: 1.25rem 0.25rem 2.25rem; }
+
+/* The short facts, above the answers: two to a line where there is room, one where there is not. */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0.2rem 2.5rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+.fact { display: grid; grid-template-columns: 6.25rem minmax(0, 1fr); align-items: baseline; gap: 0.75rem; }
+.fact.wide { grid-column: 1 / -1; }
+.fact dt { color: var(--ink-soft); font-size: var(--text-s); }
+.fact dd { overflow-wrap: anywhere; }
+/* Padding on a link in a line of text makes it easier to hit without moving the lines.
+   It sits above the roomy place to press around Copy, so a link is never pressed by mistake. */
+.fact a { position: relative; z-index: 1; padding-block: 0.2rem; }
+.with-copy { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.75rem; max-width: 100%; }
+.copy { font-size: var(--text-s); }
+/* Its place to press reaches down over the plain line below, clear of any link in the line above. */
+.copy.roomy::after { top: calc(50% + 0.6rem); }
+
+.written { padding-top: 1.5rem; }
+
+.spam-check {
+  max-width: var(--measure);
+  margin-bottom: 1.25rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--warn-ink);
+  border-radius: var(--radius);
+  background: var(--warn-tint);
+}
+
+.answer + .answer { margin-top: 1.5rem; }
+/* Seat and stage: one line each, label then answer. */
+.answer.brief { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.6rem; }
+.answer.brief + .answer.brief { margin-top: 0.35rem; }
+.answer.brief p { margin-top: 0; }
+.answer h4 { color: var(--ink-soft); font-size: var(--text-s); font-weight: 600; line-height: 1.35; }
+.answer .qn { font-variant-numeric: tabular-nums; }
+.answer p {
+  margin-top: 0.3rem;
+  max-width: 38rem;
+  font: var(--text-l)/1.5 var(--serif);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.also { max-width: var(--measure); margin-top: 1.25rem; color: var(--ink-soft); }
+
+.history { max-width: var(--measure); margin-top: 1.25rem; color: var(--ink-soft); font-size: var(--text-s); }
+.history summary { display: flex; align-items: center; gap: 0.5rem; width: fit-content; min-height: 2.75rem; cursor: pointer; }
+.history summary::-webkit-details-marker { display: none; }
+.history summary::before {
+  content: "";
+  width: 0.4rem;
+  height: 0.4rem;
+  border-right: 2px solid var(--ink-soft);
+  border-bottom: 2px solid var(--ink-soft);
+  transform: rotate(-45deg);
+}
+.history[open] summary::before { transform: translateY(-0.1rem) rotate(45deg); }
+.history li + li { margin-top: 0.2rem; }
+
+.panel { max-width: var(--measure); }
+.panel h4 { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.6rem; font-weight: 600; line-height: 1.3; }
+.panel .state { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
+.panel .meta { margin-top: 0.4rem; color: var(--ink-soft); font-size: var(--text-s); }
+.panel .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.75rem; }
+.panel textarea { margin-top: 0.6rem; }
+/* A panel takes focus after its button was pressed, so the next thing read out is what changed. */
+.panel:focus-visible { outline-offset: 6px; }
+
+.notes { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.unsaved { color: var(--warn-ink); font-size: var(--text-s); font-weight: 500; }
+.saved { color: var(--ink-soft); font-size: var(--text-s); }
+.theirs { margin-top: 0.75rem; padding: 0.6rem 0.8rem; border: 1px solid var(--warn); border-radius: var(--radius); background: var(--warn-fill); }
+.theirs .meta { margin-top: 0; color: var(--warn-text); }
+.theirs-text { margin-top: 0.4rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.step, .earlier { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+.earlier ul { margin-top: 0.4rem; color: var(--ink-soft); font-size: var(--text-s); }
+.earlier li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; }
+.earlier li + li { margin-top: 0.35rem; }
+.decision .for { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Back to new sits at the end of the line that says where this person stands, away from the three ways forward. */
+.decision .state .link { margin-left: auto; flex: none; color: var(--ink-soft); font-size: var(--text-s); white-space: nowrap; }
+.decision .state .link::after { content: ""; position: absolute; inset: -0.5rem 0; }
+.decision .for { flex: 0 1 auto; min-width: 0; }
+.seat-line .link { font-size: inherit; }
+/* Three places, always the same three, each as wide as the words it can hold. A stage never moves when another is pressed. */
+.decision .actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.08fr); }
+.decision .actions .btn { min-width: 0; padding-inline: 0.5rem; }
+
+@media (min-width: 52.001rem) {
+  /* Wide: facts and answers on the left, the decision beside them from the
+     first line, in view the whole way down. However many facts there are,
+     they never push the decision buttons lower. The rail comes first in the
+     page, so Tab reaches it first, and is placed in the second column here. */
+  .detail { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(19rem, 1fr); gap: 0 3rem; align-items: start; }
+  .facts { grid-column: 1; grid-row: 1; }
+  .written { grid-column: 1; grid-row: 2; }
+  .rail { grid-column: 2; grid-row: 1 / span 2; align-self: stretch; }
+  .rail-pin {
+    position: sticky;
+    top: 0.75rem;
+    max-height: calc(100vh - 1.5rem);
+    margin: -0.5rem;
+    padding: 0.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  /* Beside long answers the row heading scrolls away, so the name stays with the decision. */
+  .decision .for { min-width: 0; }
+}
+
+@media (max-width: 52rem) {
+  /* Small: one column, and the decision rides along the bottom of the window
+     while this application is on screen. It carries the name, so it is never
+     a guess whose buttons these are. It comes first in the page and is drawn
+     last, so Tab from the row still lands on it. */
+  .detail { display: flex; flex-direction: column; }
+  .decision {
+    order: 1;
+    position: sticky;
+    bottom: 0;
+    z-index: var(--layer-pinned);
+    max-width: none;
+    margin: 1.5rem calc(-1 * var(--gutter) - 0.25rem) 0;
+    padding: 0.6rem calc(var(--gutter) + 0.25rem) calc(0.6rem + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--field-line);
+    background: var(--ground);
+  }
+  .decision h4 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .decision .state { flex-wrap: nowrap; margin-top: 0; min-width: 0; }
+  .decision .meta { display: none; }
+  .decision .meta.caution, .detail.step-first .decision .meta.caution { display: block; margin-top: 0.4rem; padding: 0.35rem 0.6rem; font-size: var(--text-s); }
+  /* In the bar the seat line keeps to one line, so who else is up for the seat is in view when the offer is. */
+  .decision .meta.seat-line { display: block; margin-top: 0.3rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .detail.step-first .decision .meta.seat-line { margin-top: 0.4rem; overflow: visible; white-space: normal; }
+  .decision .message { display: block; }
+  .decision .actions { margin-top: 0.5rem; gap: 0.4rem; }
+  .decision .actions .btn { flex: 1 1 auto; padding-inline: 0.5rem; }
+  .decision:focus-visible { outline-offset: -3px; }
+  /* While notes are being typed the bar steps aside, so a phone's keyboard and the bar do not share what is left of the screen. */
+  .detail:has(textarea:focus) .decision { position: static; }
+  /* The email step comes straight after the facts, with a line under it. */
+  .step, .earlier { padding: 0 0 1.25rem; border-top: 0; border-bottom: 1px solid var(--line); }
+  /* While an email is owed, that step is the bar: the filled button is the next
+     thing to do, so it is the one kept in reach. The decision waits in the page,
+     under the answers, where a stray thumb does not find it. */
+  .detail.step-first .step {
+    order: 2;
+    position: sticky;
+    bottom: 0;
+    z-index: var(--layer-pinned);
+    max-width: none;
+    margin: 1.5rem calc(-1 * var(--gutter) - 0.25rem) 0;
+    padding: 0.6rem calc(var(--gutter) + 0.25rem) calc(0.6rem + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--field-line);
+    border-bottom: 0;
+    background: var(--ground);
+  }
+  .detail.step-first .step h4 { flex-wrap: nowrap; }
+  .detail.step-first .step .for { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-soft); font-weight: 400; }
+  .detail.step-first .step .meta:not(.nudge) { display: none; }
+  .detail.step-first .step .actions { margin-top: 0.5rem; gap: 0.4rem; }
+  .detail.step-first .step .actions .btn { flex: 1 1 auto; padding-inline: 0.5rem; }
+  .detail.step-first .step:focus-visible { outline-offset: -3px; }
+  .detail.step-first:has(textarea:focus) .step { position: static; }
+  .detail.step-first .decision { order: 1; position: static; margin: 1.5rem 0 0; padding: 1.25rem 0 0; border-top: 1px solid var(--line); background: none; }
+  .detail.step-first .decision h4 { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; }
+  .detail.step-first .decision .state { margin-top: 0.5rem; }
+  .detail.step-first .decision .meta { display: block; }
+  .detail.step-first .decision .actions { margin-top: 0.75rem; }
+  /* What takes focus is never left under the pinned bar. */
+  html { scroll-padding-bottom: 10.5rem; }
+  .cue { bottom: 9.5rem; }
+}
+@media (max-width: 30rem) {
+  /* A phone's first screen is for the list. The top is one line: the name of
+     the tool, who is signed in (cut short if it must be), and the way out. */
+  .bar { flex-wrap: nowrap; }
+  .brand { flex: none; }
+  .brand-where { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .who { flex: 1 1 auto; justify-content: flex-end; gap: 0.6rem; }
+  .who span { overflow: hidden; overflow-wrap: normal; text-overflow: ellipsis; white-space: nowrap; }
+  .who .link { flex: none; }
+  /* The stages keep to one line that slides sideways, out to both edges of the screen so a cut word shows there is more. */
+  .filters {
+    flex: 1 1 100%;
+    flex-wrap: nowrap;
+    gap: 0 1.25rem;
+    min-width: 0;
+    margin: -4px calc(-1 * var(--gutter));
+    padding: 4px var(--gutter);
+    overflow-x: auto;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+  .filters::-webkit-scrollbar { display: none; }
+  .filter { flex: none; white-space: nowrap; }
+  /* Three decisions fit on one line of a phone. The type grows with the
+     screen between the two smallest sizes: 14px on a 375px screen. */
+  .decision .actions .btn, .detail.step-first .step .actions .btn { font-size: clamp(var(--text-s), 3.75vw, var(--text-m)); font-weight: 600; }
+}
+
+/* ---------- introductions (built, not used for the residency) ---------- */
+
+.block { margin-top: 2.5rem; }
+.block h2, .intro-form h2 { font-size: var(--text-l); font-weight: 600; line-height: 1.3; }
+.block > .meta, .intro-form > .meta { margin: 0.35rem 0 0.9rem; color: var(--ink-soft); font-size: var(--text-s); max-width: 44rem; }
+
+.intro-form { padding: 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.5rem; }
+@media (max-width: 40rem) {
+  .fields { grid-template-columns: minmax(0, 1fr); }
+}
+.field { min-width: 0; margin: 0; padding: 0; border: 0; }
+.field.wide { grid-column: 1 / -1; }
+.field.spaced { margin-top: 1.5rem; }
+.field > label, .field > legend { display: block; margin-bottom: 0.3rem; padding: 0; color: var(--ink-soft); font-size: var(--text-s); font-weight: 600; }
+.field select { appearance: auto; }
+.choice .option { display: flex; align-items: center; gap: 0.5rem; padding: 0.15rem 0; cursor: pointer; }
+.choice input { margin: 0; accent-color: var(--ink); }
+.intro-form .actions { display: flex; margin-top: 1.1rem; }
+.field .actions { display: flex; margin-top: 0.6rem; }
+
+.fits { margin-top: 0.85rem; }
+.fits li + li { margin-top: 0.85rem; }
+.fits li { display: grid; gap: 0.15rem; justify-items: start; }
+.fits .meta { margin-top: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+
+/* ---------- forced colours (a Windows contrast theme) ---------- */
+
+@media (forced-colors: active) {
+  /* A transparent border turns solid here. So the line under a tab or a seat
+     that is not pressed is painted out, and the pressed one takes the theme's highlight. */
+  .view, .filter, .seat { border-bottom-color: Canvas; }
+  .view[aria-pressed="true"], .filter[aria-pressed="true"], .seat[aria-pressed="true"] { border-bottom-color: Highlight; }
+  /* The one filled button stays filled, so the step to do next still stands out. */
+  .btn.primary,
+  .btn.primary:hover:not(:disabled):not([aria-disabled="true"]) {
+    forced-color-adjust: none;
+    background: ButtonText;
+    border-color: ButtonText;
+    color: ButtonFace;
+  }
+  /* Chips keep their three kinds: filled, outlined, dashed. */
+  .chip.approved, .chip.warn { forced-color-adjust: none; background: CanvasText; border-color: CanvasText; color: Canvas; }
+  .chip.call { border-width: 2px; }
+  .chip.quiet { border-style: dashed; }
+  /* The open row loses its tint, so it gets a line. */
+  .row[aria-expanded="true"] { outline: 1px solid CanvasText; outline-offset: -1px; }
+  /* Switched off reads as switched off. */
+  button:disabled, [aria-disabled="true"] { opacity: 1; color: GrayText; border-color: GrayText; }
+}

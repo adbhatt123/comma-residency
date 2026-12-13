@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comma Residency, Winter 2027</title>
+<meta name="description" content="One quarter in New York for five people about to start a company. A desk at Comma x Rho House, a monthly dinner built around your customers, engineering happy hours, and founders a stage or two ahead. Applications for Winter 2027 are due January 2.">
+<meta name="theme-color" content="#011f5b">
+<meta name="color-scheme" content="light">
+<meta property="og:title" content="Comma Residency, Winter 2027">
+<meta property="og:description" content="One quarter in New York for five people about to start a company. Applications are due January 2.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://residency.comma.vc/">
+<meta property="og:image" content="https://residency.comma.vc/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Before you start the company, spend a quarter in New York. Comma Residency, Winter 2027, with a map marking 263 W 38th St.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://residency.comma.vc/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23011f5b'/%3E%3Ccircle cx='32' cy='27' r='9' fill='%23fff'/%3E%3Cpath d='M41 27c0 14-7 22-18 26 6-6 9-12 9-17z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+  /* Two grounds. Comma's navy carries the offer, and the page turns to paper
+     where the reader starts writing. One family throughout, on purpose:
+     Libre Franklin, a New York gothic. */
+  :root {
+    color-scheme: light;
+    --navy: #011f5b;
+    --tint: #325ffa;
+    --on-navy: #ffffff;
+    --on-navy-soft: #d3daeb;
+    --on-navy-pale: #dfe6fb;
+    --hair: rgba(255, 255, 255, 0.24);
+    --chosen: #dbe3f6;
+    --street: rgba(255, 255, 255, 0.42);
+    --street-strong: rgba(255, 255, 255, 0.62);
+    --map-label: rgba(255, 255, 255, 0.8);
+    --sheet: #fbfcfe;
+    --sheet-line: #d5dbe9;
+    --ink: #011f5b;
+    --ink-soft: #40517e;
+    --field-line: #7c88a8;
+    --field-fill: #ffffff;
+    --placeholder: #5c6a8f;
+    --problem: #a3271b;
+    --font: "Libre Franklin", "Franklin Gothic Medium", "Helvetica Neue", Arial, sans-serif;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --pad: clamp(1.25rem, 5vw, 4.5rem);
+    --gutter: clamp(1.5rem, 4vw, 4rem);
+    /* About 70 characters of this typeface. */
+    --measure: 46ch;
+    --z-sticky: 10;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--navy);
+    color: var(--on-navy);
+    font: 400 1.0625rem/1.65 var(--font);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, p, ol, ul, dl, dd, figure, fieldset, legend { margin: 0; padding: 0; }
+  ol, ul { list-style: none; }
+  fieldset { border: 0; min-width: 0; }
+  a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 2px; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* For keyboards: straight to the form. Out of sight until it has focus. */
+  .skip { position: absolute; left: var(--pad); top: 0.5rem; z-index: var(--z-sticky); padding: 0.7rem 1rem; border-radius: 6px; background: var(--on-navy); color: var(--navy); font-weight: 600; transform: translateY(-300%); }
+  .skip:focus { transform: none; }
+  .skip:focus-visible { outline: 2px solid var(--navy); outline-offset: -5px; }
+  /* While the still-to-do strip is pinned, nothing scrolls to rest underneath it. */
+  html.has-todo { scroll-padding-top: 6.5rem; }
+
+  .wrap { max-width: 76rem; margin: 0 auto; padding-inline: var(--pad); }
+  /* A hairline that starts and ends where the text does. */
+  .ruled { background: linear-gradient(var(--hair), var(--hair)) top center / calc(100% - 2 * var(--pad)) 1px no-repeat; }
+  /* The page has two left edges: the text edge, and this column five twelfths in. */
+  .cols { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0.6rem var(--gutter); }
+
+  /* One switch closes applications: data-applications="closed" on <body>. */
+  .when-closed { display: none; }
+  [data-applications="closed"] .when-open { display: none !important; }
+  [data-applications="closed"] .when-closed { display: revert; }
+
+  /* ---------- top ---------- */
+  .top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem; padding-block: clamp(0.5rem, 1.5vw, 1rem); font-size: 0.9375rem; }
+  .mark { display: inline-block; padding-block: 0.5rem; font-weight: 800; letter-spacing: -0.01em; text-decoration: none; font-size: 1.0625rem; }
+  .top-what { margin-left: 0.6rem; color: var(--on-navy-soft); }
+  .top-apply { display: inline-block; min-width: 2.75rem; margin-right: -0.5rem; padding: 0.625rem 0.5rem; font-weight: 600; text-align: center; white-space: nowrap; }
+
+  /* ---------- the offer ---------- */
+  .hero { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; padding-block: clamp(1.5rem, 6vh, 4.5rem) clamp(3rem, 8vw, 6.5rem); }
+  /* The headline also shrinks on short screens, so the button stays in the first view. */
+  h1 { font-size: clamp(min(2.5rem, 15vw), min(6.4vw, 10vh), 5.25rem); font-weight: 800; line-height: 1; letter-spacing: -0.03em; text-wrap: balance; overflow-wrap: break-word; }
+  /* The headline ends in a comma, and the offer finishes the sentence. */
+  .lead { margin-top: clamp(0.75rem, 1.6vw, 1.25rem); max-width: 30ch; font-size: clamp(1.3125rem, min(2.5vw, 3.7vh), 2rem); line-height: 1.32; letter-spacing: -0.01em; text-wrap: balance; }
+  .note { margin-top: clamp(1.25rem, 3vh, 2.25rem); max-width: var(--measure); color: var(--on-navy-soft); text-wrap: pretty; }
+  .cta-row { margin-top: clamp(1.25rem, 3vh, 2.25rem); display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
+  .cta-closed { margin-top: clamp(1.25rem, 3vh, 2.25rem); font-weight: 600; }
+  .btn { display: inline-block; max-width: 100%; padding: 0.8rem 1.35rem; border: 1px solid transparent; border-radius: 999px; font: 600 1rem/1.2 var(--font); text-align: center; text-decoration: none; overflow-wrap: anywhere; cursor: pointer; transition: background-color 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease), transform 160ms var(--ease); }
+  .btn:active { transform: translateY(1px); }
+  .btn.light { background: var(--on-navy); color: var(--navy); }
+  .btn.light:hover { background: var(--on-navy-pale); }
+  .btn.light:focus-visible { outline-color: var(--on-navy); }
+  /* The note sits beside the button and wraps there, before it drops below. */
+  .cta-note { flex: 1 1 13rem; color: var(--on-navy-soft); font-size: 0.9375rem; line-height: 1.45; }
+  /* It breaks between its two sentences, not inside one. */
+  .cta-note span { display: inline-block; }
+  .cta-invited { margin-top: 0.9rem; max-width: var(--measure); color: var(--on-navy-soft); font-size: 0.9375rem; }
+  .cta-invited strong { color: var(--on-navy); font-weight: 600; }
+  /* Before the form is switched on: one plain line where the button would be. */
+  .cta-soon { margin-top: clamp(1.25rem, 3vh, 2.25rem); max-width: var(--measure); color: var(--on-navy-soft); }
+  .cta-soon strong { color: var(--on-navy); font-weight: 600; }
+  /* Who is writing, shown only where the note sits below the button. */
+  .byline { display: none; margin-top: 0.75rem; color: var(--on-navy-soft); font-size: 0.9375rem; font-weight: 500; }
+
+  /* The map: the blocks around the office, which is marked with a comma. Label
+     sizes follow the map's own width, so they stay readable wherever it sits. */
+  .hero figure { container-type: inline-size; }
+  .map { width: 100%; height: auto; display: block; overflow: visible; }
+  .map .st { stroke: var(--street); stroke-width: 2.5; fill: none; }
+  .map .bway { stroke: var(--street-strong); stroke-width: 3; }
+  .map .block { stroke: var(--on-navy); stroke-width: 5; stroke-linecap: round; }
+  .map .dir { stroke: var(--map-label); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+  /* Each label carries a navy edge, so a street never runs through its letters. */
+  .map text { font: 500 25px var(--font); fill: var(--map-label); paint-order: stroke; stroke: var(--navy); stroke-width: 8px; stroke-linejoin: round; }
+  .map .here { font-weight: 800; font-size: 31px; fill: var(--on-navy); stroke-width: 12px; }
+  .map .here.short { display: none; }
+  .map .comma { fill: var(--on-navy); }
+  .map .ring { fill: none; stroke: var(--on-navy); stroke-width: 1.5; opacity: 0; transform-origin: 214px 216px; }
+  @container (max-width: 30rem) {
+    .map text { font-size: 29px; }
+    .map .here { font-size: 35px; }
+  }
+  @container (max-width: 24rem) {
+    .map text { font-size: 33px; }
+    .map .here { font-size: 37px; }
+  }
+  /* On a phone the map keeps fewer labels and sets them larger. */
+  @container (max-width: 21rem) {
+    .map text { font-size: 35px; }
+    .map .here { font-size: 38px; stroke-width: 6px; }
+    /* The full address would fill the block from avenue to avenue, so the phone gets the short form with room either side. */
+    .map .here.full { display: none; }
+    .map .here.short { display: inline; }
+    .map .minor { display: none; }
+  }
+  @container (max-width: 20rem) {
+    .map text { font-size: 42px; }
+    .map .here { font-size: 42px; }
+    .map .landmark { display: none; }
+  }
+  @container (max-width: 17rem) {
+    .map text, .map .here { font-size: 46px; }
+  }
+
+  /* The comma lands first, then the streets draw in around it. The map is
+     whole without this: the page adds "draw" only when it is on screen, and
+     the whole sequence is over in under five seconds. */
+  @media (prefers-reduced-motion: no-preference) {
+    .map.draw .comma { animation: land 650ms var(--ease) 150ms backwards; }
+    .map.draw .here { animation: fade 500ms var(--ease) 500ms backwards; }
+    .map.draw .block { stroke-dasharray: 1; animation: draw 800ms var(--ease) 650ms backwards; }
+    .map.draw .st { stroke-dasharray: 1; animation: draw 1300ms var(--ease) 800ms backwards; }
+    .map.draw .st:nth-of-type(2n) { animation-delay: 900ms; }
+    .map.draw .st:nth-of-type(3n) { animation-delay: 1000ms; }
+    .map.draw text:not(.here), .map.draw .dir { animation: fade 600ms var(--ease) 1500ms backwards; }
+    .map.draw .ring { animation: ring 2600ms var(--ease) 1900ms 1; }
+  }
+  @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes land { from { opacity: 0; transform: translateY(-18px); } to { opacity: 1; transform: none; } }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes ring { 0% { opacity: 0.7; transform: scale(1); } 100% { opacity: 0; transform: scale(3.2); } }
+
+  /* ---------- what comes with the desk: the loudest part after the headline ---------- */
+  h2 { font-size: clamp(1.75rem, 3.4vw, 2.75rem); font-weight: 800; line-height: 1.08; letter-spacing: -0.025em; text-wrap: balance; }
+  .offers { padding-block: clamp(3.25rem, 8vw, 6.5rem) clamp(3.25rem, 8vw, 6rem); }
+  .offers h2 { font-size: clamp(2rem, 3.8vw, 3rem); }
+  .gets { margin-top: clamp(2rem, 5vw, 3.75rem); display: grid; gap: clamp(2.25rem, 5vw, 3.75rem); }
+  .get { align-items: baseline; }
+  .get h3 { font-size: clamp(1.5rem, 2.3vw, 1.75rem); font-weight: 800; line-height: 1.14; letter-spacing: -0.02em; text-wrap: balance; }
+  .get p { max-width: var(--measure); font-size: 1.1875rem; line-height: 1.6; color: var(--on-navy-soft); text-wrap: pretty; }
+
+  /* ---------- the basics and the calendar: reference, set quieter ---------- */
+  .logistics { padding-block: clamp(2.5rem, 5vw, 4rem) clamp(3.5rem, 8vw, 6.5rem); }
+  .basics { row-gap: 3rem; }
+  .basics > div { container-type: inline-size; }
+  .basics h2 { font-size: clamp(1.375rem, 2.2vw, 1.75rem); letter-spacing: -0.02em; }
+  .facts { margin-top: 1.5rem; display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: 0.7rem 1.75rem; align-content: start; }
+  .facts dt { color: var(--on-navy-soft); overflow-wrap: anywhere; }
+  .facts dd { font-weight: 500; overflow-wrap: anywhere; text-wrap: pretty; }
+  .aside { margin-top: 0.3rem; max-width: var(--measure); font-weight: 400; color: var(--on-navy-soft); }
+
+  /* The calendar is a ledger: when on the left, what on the right. */
+  .calendar { margin-top: 1.5rem; }
+  .calendar li { display: grid; grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr); gap: 0 1.25rem; padding-block: 0.6rem; border-top: 1px solid var(--hair); }
+  .calendar li:first-child { padding-top: 0; border-top: 0; }
+  .calendar .when { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .calendar .what { color: var(--on-navy-soft); text-wrap: pretty; }
+  /* The first day is the line the rest hang from. */
+  .calendar .day-one { border-top-color: var(--on-navy); }
+  .calendar .day-one .when { font-weight: 800; }
+  .calendar .day-one .what { color: var(--on-navy); font-weight: 600; }
+  /* When there is no room for two columns (a small phone, or very large text), each line stacks. */
+  @container (max-width: 18em) {
+    .facts, .calendar li { grid-template-columns: minmax(0, 1fr); }
+    .facts { gap: 0.1rem; }
+    .facts dd { margin-bottom: 0.8rem; }
+  }
+
+  /* ---------- the application: the page turns to paper ---------- */
+  .apply { background: var(--sheet); color: var(--ink); padding-block: clamp(3rem, 7vw, 5.5rem) clamp(3.5rem, 8vw, 6.5rem); }
+  #apply:focus-visible { outline: none; }
+  .apply :focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+  .apply-grid { row-gap: 2rem; align-items: start; }
+  .apply h2 { font-size: clamp(2rem, 4vw, 3rem); }
+  .sheet-intro { margin-top: 0.9rem; max-width: 30ch; font-size: 1.1875rem; line-height: 1.45; text-wrap: pretty; }
+  .rail-note { margin-top: 0.75rem; max-width: 40ch; color: var(--ink-soft); font-size: 0.9375rem; }
+
+  /* The four parts of the form, and how much of each is left. */
+  .parts { margin-top: 1.5rem; max-width: 21rem; border-top: 1px solid var(--sheet-line); }
+  .parts li { border-bottom: 1px solid var(--sheet-line); }
+  .parts a { display: flex; align-items: baseline; justify-content: space-between; gap: 0 1rem; padding-block: 0.6rem; font-weight: 600; text-decoration: none; }
+  .parts a:hover span:first-child { text-decoration: underline; }
+  .parts .left { color: var(--ink-soft); font-size: 0.9375rem; font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  .restored { margin-top: 1.25rem; max-width: 40ch; font-size: 0.9375rem; font-weight: 500; }
+  .row { margin-top: 0.6rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.6rem; }
+  .btn.small { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0.5rem 1.1rem; font-size: 0.9375rem; }
+  .btn.line { background: transparent; border-color: var(--field-line); color: var(--ink); }
+  .btn.line:hover { border-color: var(--ink); }
+  .linkish { min-height: 2.75rem; padding: 0.6rem 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+
+  .closed { max-width: var(--measure); font-size: 1.1875rem; }
+  .closed p + p, .closed div { margin-top: 0.9rem; }
+  .tools { margin-top: 0.25rem; display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+  /* Removing the browser's copy of a sent application: asked first, undone for a minute. */
+  .forget { margin-top: 1rem; max-width: 40ch; font-size: 0.9375rem; font-weight: 500; }
+  .forget-row { margin-top: 0.5rem; }
+  .sent .sheet-intro, .sent .parts, .sent .rail-note, .sent .restored, .sent .tools { display: none; }
+  /* Before the service is switched on there is nothing to fill in, only a line saying so. */
+  .soon .sheet-intro, .soon .parts, .soon .form > :not(#apply-notopen) { display: none; }
+  /* While an application is being corrected, the line about nothing being sent yet would be wrong. */
+  .resending #draft-saved { display: none; }
+
+  .form { max-width: 40rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1.25rem; }
+  .wide, .part { grid-column: 1 / -1; }
+  /* The form in four parts, so it never reads as one long run of boxes. */
+  .part { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem; margin-top: 1rem; padding-top: 1.75rem; border-top: 1px solid var(--sheet-line); font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; scroll-margin-top: 5.5rem; }
+  /* How much of this part is left, for when the list beside the form is out of view. */
+  .part-left { color: var(--ink-soft); font-size: 0.9375rem; font-weight: 400; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+  .part.first { margin-top: 0; padding-top: 0; border-top: 0; }
+  .field label, .field legend, .q-title { display: block; font-weight: 600; line-height: 1.35; text-wrap: pretty; }
+  /* Question numbers hang. On a narrow screen a wrapped line starts under the
+     words, not the number. On a wide one the number sits out in the margin. */
+  .q > label, .q > legend, .q-title { padding-left: 1.75em; text-indent: -1.75em; }
+  /* The hint lines up under the words of the question, not under its number. */
+  .q > .hint { padding-left: 1.86rem; }
+  .n { display: inline-block; width: 1.75em; text-indent: 0; color: var(--ink-soft); font-weight: 500; font-variant-numeric: tabular-nums; }
+  .hint { margin-top: 0.2rem; max-width: 46ch; color: var(--ink-soft); font-size: 0.9375rem; line-height: 1.45; text-wrap: pretty; }
+  .hint.after { margin-top: 0.35rem; }
+  .opt { font-weight: 400; color: var(--ink-soft); }
+  input[type="text"], input[type="email"], textarea {
+    display: block; width: 100%; margin-top: 0.5rem; padding: 0.7rem 0.8rem;
+    border: 1px solid var(--field-line); border-radius: 6px; background: var(--field-fill); color: var(--ink);
+    font: 400 1rem/1.5 var(--font);
+    scroll-margin-block: 7rem 2rem;
+    transition: border-color 140ms var(--ease);
+  }
+  /* An answer box starts at a few lines and grows with what is written in it. */
+  textarea { field-sizing: content; min-height: 7.5rem; resize: vertical; }
+  textarea[rows="5"] { min-height: 9rem; }
+  .js textarea { resize: none; }
+  input::placeholder, textarea::placeholder { color: var(--placeholder); opacity: 1; }
+  input[type="text"]:hover, input[type="email"]:hover, textarea:hover { border-color: var(--ink); }
+  input[type="text"]:focus-visible, input[type="email"]:focus-visible, textarea:focus-visible { border-color: var(--tint); }
+  [aria-invalid="true"] { border-color: var(--problem) !important; }
+
+  /* A choice is a row of boxes with the same corner as the text fields, so the
+     pill shape is left to buttons. The real radio stays in the page for
+     keyboards and screen readers. */
+  .choices { margin-top: 0.6rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .choice { position: relative; }
+  .choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; scroll-margin-block: 7rem 2rem; }
+  .choice span { display: block; min-width: 2.75rem; padding: 0.625rem 1rem; border: 1px solid var(--field-line); border-radius: 6px; background: var(--field-fill); font-weight: 500; line-height: 1.3; text-align: center; transition: background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease); }
+  .choice input:hover + span { border-color: var(--ink); }
+  .choice input:checked + span { background: var(--chosen); border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); color: var(--ink); }
+  .choice input:focus-visible + span { outline: 2px solid var(--tint); outline-offset: 2px; }
+  fieldset[aria-invalid="true"] .choice span { border-color: var(--problem); }
+  @media (forced-colors: active) {
+    .choice input:checked + span { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+  }
+  .sub { margin-top: 1.25rem; }
+  .sub > label, .sub > legend { font-weight: 500; }
+
+  .count { margin-top: 0.3rem; font-size: 0.9375rem; color: var(--ink-soft); text-align: right; font-variant-numeric: tabular-nums; }
+  .count.cut, .count.full { color: var(--problem); font-weight: 500; }
+  .count.cut { text-align: left; }
+  .error { margin-top: 0.4rem; color: var(--problem); font-size: 0.9375rem; font-weight: 500; }
+  .trap { display: none; }
+
+  /* After a Send that did not go through, what is still to do rides along at
+     the top of the window, each item a link to its field. */
+  .todo { position: sticky; top: 0.5rem; z-index: var(--z-sticky); grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1rem; padding: 0.2rem 0.9rem; border: 1px solid var(--problem); border-radius: 6px; background: var(--sheet); font-size: 0.9375rem;
+    /* A band of paper above it, so nothing shows between the strip and the top of the window. */
+    box-shadow: 0 -0.6rem 0 var(--sheet); }
+  /* Two fixed lines on a wide screen and one on a phone, so the strip keeps
+     its height as answers are filled in and the form never jumps under it. */
+  .todo p { flex-basis: 100%; padding-block: 0.625rem 0; color: var(--problem); font-weight: 600; }
+  .todo ul { display: flex; flex-wrap: nowrap; gap: 0 1rem; min-width: 0; white-space: nowrap; }
+  .todo a, .todo .more { display: inline-block; padding-block: 0.625rem; font-weight: 500; }
+  .todo a::first-letter { text-transform: uppercase; }
+  .todo .more { color: var(--ink-soft); }
+
+  .before-send, .send-left { max-width: var(--measure); color: var(--ink-soft); font-size: 0.9375rem; }
+  .send-left a { color: var(--ink); font-weight: 600; }
+  .send-left a::first-letter { text-transform: uppercase; }
+  .before-send strong { color: var(--ink); font-weight: 600; }
+  .form-problem { padding: 0.75rem 0.9rem; border: 1px solid var(--problem); border-radius: 6px; color: var(--problem); font-weight: 500; }
+  .notice { padding: 0.75rem 0.9rem; border: 1px solid var(--field-line); border-radius: 6px; background: var(--field-fill); font-weight: 500; }
+  .btn.dark { background: var(--ink); color: var(--field-fill); padding: 0.95rem clamp(1rem, 5vw, 1.75rem); font-size: 1.0625rem; }
+  .btn.dark:hover:not([aria-disabled="true"]) { background: var(--tint); }
+  .btn[aria-disabled="true"] { opacity: 0.6; cursor: default; }
+  /* While sending, the label stays at full strength: it is the status. */
+  .btn[data-sending] { opacity: 1; cursor: progress; }
+  .btn.small.dark { padding: 0.5rem 1.1rem; font-size: 0.9375rem; }
+
+  .thanks-box:focus-visible { outline: none !important; }
+  .thanks { font-size: clamp(1.25rem, 2.4vw, 1.75rem); font-weight: 600; line-height: 1.35; max-width: 36ch; text-wrap: balance; }
+  /* The address moves to the next line whole, and only breaks if it is longer than a line. */
+  .addr { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+  .thanks-sign { margin-top: 1rem; font-size: 1.1875rem; font-weight: 800; }
+  .after-note { margin-top: 1.25rem; max-width: var(--measure); color: var(--ink-soft); font-size: 0.9375rem; }
+  .after-note + .after-note { margin-top: 0.35rem; }
+  .copy { margin-top: 1.25rem; max-width: 40rem; border-block: 1px solid var(--sheet-line); }
+  .copy summary { padding-block: 0.7rem; font-weight: 600; cursor: pointer; }
+  .answers { padding-bottom: 1.25rem; }
+  .answers dt { margin-top: 1rem; color: var(--ink-soft); font-size: 0.9375rem; font-weight: 600; }
+  .answers dt:first-child { margin-top: 0.25rem; }
+  .answers dd { margin-top: 0.15rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .thanks-box .row { margin-top: 1.25rem; }
+
+  /* ---------- foot ---------- */
+  .foot { padding-block: 1.5rem 2.5rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 2rem; color: var(--on-navy-soft); font-size: 0.9375rem; }
+  .foot p:first-child { max-width: 44ch; text-wrap: balance; }
+  .foot a { display: inline-block; padding-block: 0.625rem; }
+  /* The address sits in a sentence, so its full-size place to press is drawn around it and the line keeps its height. */
+  .foot a[data-contact-link] { position: relative; padding-block: 0; }
+  .foot a[data-contact-link]::after { content: ""; position: absolute; inset: -0.7rem 0; }
+  /* Moves to the next line as one piece when it fits there, and wraps inside itself when it does not (large text on a phone). */
+  .together { display: inline-block; }
+
+  .narrow-only { display: none; }
+  @media (min-width: 52.001rem) {
+    .q > label, .q > legend, .q-title { position: relative; padding-left: 0; text-indent: 0; }
+    .n { position: absolute; top: 0; left: -1.75em; width: 1.25em; text-align: right; }
+    .q > .hint { padding-left: 0; }
+  }
+  /* The heading and the four parts stay beside the form while it scrolls,
+     when the window is tall enough to show all of them. Then the count in
+     each part's heading would only repeat them. */
+  @media (min-width: 52.001rem) and (min-height: 42rem) {
+    .rail { position: sticky; top: 1.5rem; }
+    .part-left { display: none; }
+  }
+  @media (max-width: 52rem) {
+    /* Above the form, nothing may grow at the first key: Start over holds its row before it is on offer. */
+    body:not([data-applications="closed"]) .apply:not(.sent):not(.soon) .tools.held[hidden] { display: flex !important; visibility: hidden; }
+    .cols { grid-template-columns: minmax(0, 1fr); }
+    /* One right edge: what sits above the form is no wider than the form. */
+    .rail { max-width: 40rem; }
+    .sheet-intro { max-width: var(--measure); }
+    .parts { max-width: none; }
+    .parts ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.25rem; }
+    .parts a { flex-direction: column; align-items: flex-start; }
+  }
+  /* The map sits beside the words only where it is wide enough to keep its landmarks. Narrower than that it goes under them, full width. */
+  @media (max-width: 59rem) {
+    .hero { grid-template-columns: minmax(0, 1fr); }
+    /* On a phone the button comes straight after the offer, so it is in the first view. */
+    .hero > div { display: flex; flex-direction: column; }
+    .hero .note { order: 1; margin-top: 1.75rem; }
+    /* So "I" has a name before it is used under the button. */
+    .byline { display: block; }
+    /* Under the words the map takes the column, up to the width where it would outgrow the page. */
+    .hero figure { max-width: 44rem; }
+  }
+  @media (max-width: 36rem) {
+    .wide-only { display: none; }
+    .narrow-only { display: inline; }
+    html.has-todo { scroll-padding-top: 4.5rem; }
+    /* Five long choices read better one to a line. */
+    .choices.stack { flex-direction: column; }
+    .choices.stack .choice span { text-align: left; }
+    /* Four short choices sit two by two, so none is left alone on a line. Where two will not fit (large text on a phone) they go one to a line. */
+    .choices.pairs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(7.5rem, calc(50% - 0.25rem))), 1fr)); }
+    .form { grid-template-columns: minmax(0, 1fr); }
+    .btn.dark:not(.small) { width: 100%; }
+    /* One line on a phone: how many, and the next one. A long name is cut short, not wrapped. */
+    .todo { flex-wrap: nowrap; gap: 0 0.6rem; }
+    .todo p { flex: none; padding-block: 0.625rem; }
+    .todo ul, .todo li { min-width: 0; }
+    .todo a { display: block; overflow: hidden; text-overflow: ellipsis; }
+  }
+  @media (max-width: 26rem) {
+    .roomy { display: none; }
+  }
+  /* On the narrowest phones the count takes one line and the next one to do takes the line under it, so its name is whole. */
+  @media (max-width: 22rem) {
+    .todo { flex-wrap: wrap; }
+    .todo p { flex: 1 1 100%; padding-block: 0.5rem 0; }
+    html.has-todo { scroll-padding-top: 6.5rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
+</style>
+<!-- With scripts off the page cannot check where the form sends. A form with no address is not offered. -->
+<noscript><style>
+  #apply-form[action=""] > * { display: none; }
+  #apply-form[action=""] > #apply-notopen { display: block !important; }
+  .rail:has(+ div > #apply-form[action=""]) > :not(h2) { display: none; }
+  body:not([data-applications="closed"]):has(#apply-form[action=""]) :is(#skip, #top-apply, .cta-row, .cta-invited) { display: none; }
+  body:not([data-applications="closed"]):has(#apply-form[action=""]) #hero-soon { display: block !important; }
+</style></noscript>
+</head>
+<!-- To close applications by hand, set data-applications="closed". The page also
+     closes itself once the time in data-closes has passed: the end of January 2
+     on the US west coast, so nobody who reads "by January 2" finds it shut early.
+     Delete data-closes to turn the clock off.
+     Set data-receipt="on" once the service emails a receipt, so the thank-you
+     line can say one is on its way. -->
+<body data-applications="open" data-closes="2027-01-03T08:00:00Z" data-receipt="off" data-contact="adarsh@comma.vc">
+  <a class="skip when-open" id="skip" href="#apply-form">Skip to the application</a>
+  <header class="wrap top">
+    <p><a class="mark" href="https://comma.vc/">Comma Capital</a><span class="top-what">Residency<span class="wide-only">, Winter 2027</span></span></p>
+    <a class="top-apply when-open" id="top-apply" href="#apply">Apply<span class="wide-only"> by January 2</span></a>
+  </header>
+
+  <main>
+    <section class="wrap hero" aria-labelledby="offer">
+      <div>
+        <h1 id="offer">Before you start the company,</h1>
+        <p class="lead">spend a quarter in New York with people who can help you find your first customers, your first engineers, and founders a stage or two ahead of you.</p>
+        <p class="byline">Adarsh Bhatt, partner at Comma Capital</p>
+        <p class="note">I&rsquo;m Adarsh Bhatt, one of the two partners at Comma Capital. From January 14 we&rsquo;re giving five people a desk at our office on West 38th Street for one quarter. You don&rsquo;t need a company yet, and there are no investment terms attached. We want to know the best builders in the city early, and this is how we plan to be useful to them.</p>
+        <p class="cta-row when-open"><a class="btn light" id="hero-apply" href="#apply">Apply by January 2</a> <span class="cta-note" id="hero-note"><span>Nine questions and a few details,</span> <span>about 15 minutes.</span> <span>I read every one myself.</span></span></p>
+        <p class="cta-invited when-open"><strong>Invited directly?</strong> Skip the form and reply to my note.</p>
+        <p class="cta-soon when-open" id="hero-soon" hidden><strong>Applications are not open yet.</strong> Check back soon, or reply to my note if I invited you.</p>
+        <p class="cta-closed when-closed">Applications for this winter closed on January 2.</p>
+        <p class="cta-invited when-closed" id="closed-next">If I invited you directly, reply to my note.<span id="closed-next-contact" hidden> For anything else, write to <a data-contact-link></a>.</span></p>
+      </div>
+
+      <figure>
+        <svg class="map" viewBox="0 0 780 520" role="img" aria-labelledby="map-title">
+          <title id="map-title">The blocks around the office in Midtown Manhattan. It is at 263 West 38th Street, between 7th and 8th Avenues, south of Times Square and north of Penn Station.</title>
+          <g>
+            <path class="st" pathLength="1" d="M0 56H780"/>
+            <path class="st" pathLength="1" d="M0 149H780"/>
+            <path class="st" pathLength="1" d="M0 243H780"/>
+            <path class="st" pathLength="1" d="M0 336H780"/>
+            <path class="st" pathLength="1" d="M0 429H780"/>
+            <path class="st" pathLength="1" d="M110 12V470"/>
+            <path class="st" pathLength="1" d="M390 12V470"/>
+            <path class="st" pathLength="1" d="M670 12V470"/>
+            <path class="st bway" pathLength="1" d="M505 12L630 470"/>
+          </g>
+          <path class="block" pathLength="1" d="M110 243H390"/>
+          <circle class="ring" cx="214" cy="216" r="24"/>
+          <g class="comma">
+            <circle cx="214" cy="216" r="24"/>
+            <path d="M238 216c0 38.4-19.2 60.8-48 72 16-16 24-32 24-48z"/>
+          </g>
+          <text class="here full" x="250" y="182" text-anchor="middle">263 W 38th St</text>
+          <text class="here short" x="250" y="182" text-anchor="middle">263 W 38th</text>
+          <text x="772" y="232" text-anchor="end">38 St</text>
+          <text class="minor" x="772" y="45" text-anchor="end">40 St</text>
+          <text class="minor" x="772" y="418" text-anchor="end">36 St</text>
+          <text x="110" y="512" text-anchor="middle">8 Av</text>
+          <text x="390" y="512" text-anchor="middle">7 Av</text>
+          <text class="minor" x="670" y="512" text-anchor="middle">6 Av</text>
+          <path class="dir landmark" d="M198 40l7-9 7 9"/>
+          <text class="landmark" x="220" y="44">Times Sq</text>
+          <path class="dir landmark" d="M130 453l7 9 7-9"/>
+          <text class="landmark" x="154" y="466">Penn Station</text>
+          <text class="minor" transform="rotate(74.7 606 383)" x="606" y="383" text-anchor="middle" dy="-10">Broadway</text>
+        </svg>
+        <script>
+          /* The map draws itself in only once the page is on screen. Hidden, or without scripts, it is simply there. */
+          (function (map) {
+            function draw() { map.classList.add('draw'); }
+            if (document.visibilityState === 'visible') return draw();
+            document.addEventListener('visibilitychange', function once() {
+              if (document.visibilityState !== 'visible') return;
+              document.removeEventListener('visibilitychange', once);
+              draw();
+            });
+          })(document.currentScript.previousElementSibling);
+        </script>
+      </figure>
+    </section>
+
+    <section class="wrap ruled offers" aria-labelledby="gets-title">
+      <h2 id="gets-title">What comes with the desk</h2>
+      <div class="gets">
+        <div class="cols get">
+          <h3>A monthly dinner built around your customers</h3>
+          <p>In your first week we sit down with you and work out who you sell to: the buyer, the kind of company, the partners you need. Each month&rsquo;s dinner brings people who fit, picked for you from our network.</p>
+        </div>
+        <div class="cols get">
+          <h3>Engineering happy hours</h3>
+          <p>An evening at the office in February and again in March, with engineers who are open to joining something early, so your first hires can be people you&rsquo;ve already met.</p>
+        </div>
+        <div class="cols get">
+          <h3>Founders a stage or two ahead</h3>
+          <p>Seed, Series A and Series B founders are in and out of the office. They&rsquo;re generous with introductions and with what they&rsquo;ve learned.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap ruled logistics" aria-label="The basics and the calendar">
+      <div class="cols basics">
+        <div>
+          <h2 id="basics-title">The basics</h2>
+          <dl class="facts" aria-labelledby="basics-title">
+            <dt>When</dt><dd>January 14 to mid-April 2027</dd>
+            <dt>Where</dt><dd>Comma x Rho House, 263 W 38th St, New York
+              <p class="aside">Comma x Rho House is our workspace for founders in the Comma network, in a shared office in Midtown between 7th and 8th Avenues. Rho is our banking and financial operations partner and the title partner of the house.</p></dd>
+            <dt>Who</dt><dd>Five people. Bring one teammate if you have one.</dd>
+            <dt>Seats</dt><dd>One each for tech-bio, robotics and physical AI, AI infra and dev tools, and healthcare ops. The fifth is open, for something that fits none of them.</dd>
+            <dt>In person</dt><dd>Two days a week or more</dd>
+            <dt>Cost</dt><dd>Free</dd>
+            <dt>After</dt><dd>Access to Comma Blueprint
+              <p class="aside">Blueprint is our equity-free program in New York for people making the jump to founder. It&rsquo;s a short run of in-person evening sessions on picking an idea, finding a cofounder and first customers, building with AI and raising, and it ends with a pitch day.</p></dd>
+          </dl>
+        </div>
+        <div>
+          <h2 id="calendar-title">The calendar</h2>
+          <ol class="calendar" role="list" aria-labelledby="calendar-title">
+            <li><span class="when">Jan 2</span><span class="what"><span class="when-open">Applications close</span><span class="when-closed">Applications closed</span></span></li>
+            <li><span class="when">Jan 4 to 8</span><span class="what">Calls, 20 minutes each</span></li>
+            <li><span class="when">Jan 11</span><span class="what">Decisions</span></li>
+            <li class="day-one"><span class="when">Jan 14</span><span class="what">First day</span></li>
+            <li><span class="when">Week of Jan 18</span><span class="what">We sit down and work out who you sell to</span></li>
+            <li><span class="when">Late each month</span><span class="what">A dinner built around your customers</span></li>
+            <li><span class="when">Mid-Feb, mid-Mar</span><span class="what">Engineering happy hours</span></li>
+            <li><span class="when">Mid-April</span><span class="what">Last week</span></li>
+            <li><span class="when">After April</span><span class="what">Access to Comma Blueprint</span></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="apply" id="apply" aria-labelledby="apply-title" tabindex="-1">
+      <div class="wrap cols apply-grid">
+        <div class="rail">
+          <h2 id="apply-title"><span class="when-open" id="title-open">Apply</span><span class="when-closed" id="title-closed">Applications are closed</span></h2>
+          <p class="sheet-intro when-open">Two or three sentences each is plenty. Plain and specific beats polished.</p>
+          <nav class="parts when-open" aria-label="Parts of the application">
+            <ol role="list">
+              <li><a href="#part-about"><span>About you</span> <span class="left" id="left-part-about"></span></a></li>
+              <li><a href="#part-work"><span>The work</span> <span class="left" id="left-part-work"></span></a></li>
+              <li><a href="#part-room"><span>You and the room</span> <span class="left" id="left-part-room"></span></a></li>
+              <li><a href="#part-logistics"><span>Logistics</span> <span class="left" id="left-part-logistics"></span></a></li>
+            </ol>
+          </nav>
+          <p class="rail-note when-open" id="draft-unsaved" hidden>This browser is not keeping your answers as you type. Keep a copy of long ones until you press Send.</p>
+          <p class="rail-note when-open" id="draft-saved" hidden>Your answers save in this browser as you type. Nothing is sent until you press Send.<span id="draft-time"> Nothing saved yet.</span></p>
+          <div class="restored when-open" id="draft-restored" hidden>
+            <p id="draft-restored-text">Picked up where you left off.</p>
+            <p class="row"><a class="btn small line" id="draft-continue" href="#apply-form">Carry on</a></p>
+          </div>
+          <p class="tools held when-open" id="draft-tools" hidden><button type="button" class="linkish" id="draft-copy" hidden>Copy my answers</button> <button type="button" class="linkish" id="draft-reset">Start over</button></p>
+          <div class="restored when-open" id="draft-confirm" role="group" aria-labelledby="draft-confirm-text" hidden>
+            <p id="draft-confirm-text">Clear everything you have written here?</p>
+            <p class="row"><button type="button" class="btn small line" id="draft-keep">Keep my answers</button> <button type="button" class="btn small line" id="draft-clear">Clear the form</button></p>
+          </div>
+          <div class="restored when-open" id="draft-undo" hidden>
+            <p>The form is empty. You can bring your answers back for the next minute.</p>
+            <p class="row"><button type="button" class="btn small line" id="draft-undo-btn">Undo, bring my answers back</button></p>
+          </div>
+          <div class="restored when-open" id="resend" hidden>
+            <p id="resend-text"></p>
+            <p class="row"><button type="button" class="btn small line" id="resend-cancel">Never mind, keep what I sent</button></p>
+          </div>
+        </div>
+
+        <div>
+          <div class="closed when-closed" id="closed-text">
+            <p>If you applied, you&rsquo;ll hear from me by January 11.</p>
+            <p>If I invited you directly, reply to my note and we&rsquo;ll find a time.</p>
+            <p id="closed-ask" hidden>For anything else, write to <a class="addr" data-contact-link></a>.</p>
+            <div id="closed-draft" hidden>
+              <p>You have answers saved in this browser that were never sent. They&rsquo;re still yours to keep.</p>
+              <details class="copy"><summary>Show my answers</summary><dl class="answers" id="closed-answers"></dl></details>
+              <p class="row"><button type="button" class="btn small line" id="closed-copy" hidden>Copy my answers</button></p>
+              <p id="closed-contact" hidden>If you meant to send them, write to <a class="addr" data-contact-link></a> and paste them in.</p>
+            </div>
+          </div>
+
+          <!-- "action" is the application service. It stores the answers privately for review. -->
+          <form class="form when-open" id="apply-form" method="post" action="">
+            <div class="todo" id="todo" role="group" aria-labelledby="todo-text" hidden>
+              <p id="todo-text"><span class="wide-only">Not sent yet. Still to do: <span id="todo-words"></span>.</span><span class="narrow-only"><span class="roomy">Not sent. </span><span id="todo-count"></span> to do:</span></p>
+              <ul id="todo-list" role="list"></ul>
+            </div>
+            <p class="notice wide" id="apply-notopen" hidden>Applications are not open yet. Check back soon, or reply to my note if I invited you.</p>
+
+            <h3 class="part first" id="part-about"><span>About you</span> <span class="part-left" id="head-left-part-about"></span></h3>
+
+            <div class="field" data-field="fullName" data-short="your name" data-msg="Please enter your full name.">
+              <label for="f-fullName">Full name</label>
+              <input id="f-fullName" name="fullName" type="text" autocomplete="name" maxlength="120" required>
+            </div>
+            <div class="field" data-field="email" data-short="your email" data-msg="Please enter your email address.">
+              <label for="f-email">Email</label>
+              <input id="f-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+            </div>
+            <div class="field" data-field="city" data-short="your city" data-msg="Please enter the city you live in now.">
+              <label for="f-city">City you live in now</label>
+              <input id="f-city" name="city" type="text" autocomplete="address-level2" maxlength="120" required>
+            </div>
+            <div class="field" data-field="linkedinUrl" data-short="your link" data-msg="Please add your LinkedIn, or another link about you.">
+              <label for="f-linkedinUrl">LinkedIn profile</label>
+              <input id="f-linkedinUrl" name="linkedinUrl" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" maxlength="300" aria-describedby="h-linkedinUrl" required>
+              <p class="hint after" id="h-linkedinUrl">The link or just your handle. No LinkedIn? Your own site or GitHub works.</p>
+            </div>
+            <div class="field wide" data-field="roleAndOrg" data-short="your current role" data-msg="Please tell us what you do now.">
+              <label for="f-roleAndOrg">What do you do now?</label>
+              <p class="hint" id="h-roleAndOrg">Company, lab or school, and your role. Between things is fine.</p>
+              <input id="f-roleAndOrg" name="roleAndOrg" type="text" autocomplete="organization-title" maxlength="200" aria-describedby="h-roleAndOrg" required>
+            </div>
+            <div class="field wide" data-field="links" data-short="other links">
+              <label for="f-links">Other links <span class="opt">(optional)</span></label>
+              <p class="hint" id="h-links">GitHub, a site, a paper. Anything that shows the work.</p>
+              <input id="f-links" name="links" type="text" autocapitalize="none" spellcheck="false" maxlength="500" aria-describedby="h-links">
+            </div>
+
+            <h3 class="part" id="part-work"><span>The work</span> <span class="part-left" id="head-left-part-work"></span></h3>
+
+            <div class="field q wide" data-field="workingOn" data-short="what you are building" data-msg="Please say what you are building or working on.">
+              <label for="f-workingOn"><span class="n">1<span class="vh">. </span></span>What are you building or working on, and why this problem?</label>
+              <p class="hint" id="h-workingOn">No company yet is fine. A problem you keep coming back to counts.</p>
+              <textarea id="f-workingOn" name="workingOn" rows="5" maxlength="1500" aria-describedby="h-workingOn c-workingOn" required></textarea>
+              <p class="count" id="c-workingOn">Up to 1,500 characters</p>
+            </div>
+
+            <fieldset class="field q wide" data-field="seat" data-short="your seat" data-msg="Please choose the seat that fits best." role="radiogroup" aria-labelledby="l-seat" aria-describedby="h-seat" aria-required="true">
+              <legend id="l-seat"><span class="n">2<span class="vh">. </span></span>Which seat fits best?</legend>
+              <p class="hint" id="h-seat">Five seats: one for each of these fields, and one open to anything.</p>
+              <div class="choices stack">
+                <label class="choice"><input type="radio" name="seat" value="Tech-bio" required><span>Tech-bio</span></label>
+                <label class="choice"><input type="radio" name="seat" value="Robotics and physical AI"><span>Robotics and physical AI</span></label>
+                <label class="choice"><input type="radio" name="seat" value="AI infra and dev tools"><span>AI infra and dev tools</span></label>
+                <label class="choice"><input type="radio" name="seat" value="Healthcare ops"><span>Healthcare ops</span></label>
+                <label class="choice"><input type="radio" name="seat" value="Something else"><span>Something else</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="field q wide" data-field="stage" data-short="how far along you are" data-msg="Please choose how far along you are." role="radiogroup" aria-labelledby="l-stage" aria-required="true">
+              <legend id="l-stage"><span class="n">3<span class="vh">. </span></span>How far along are you?</legend>
+              <div class="choices pairs">
+                <label class="choice"><input type="radio" name="stage" value="Idea" required><span>Idea</span></label>
+                <label class="choice"><input type="radio" name="stage" value="Prototype"><span>Prototype</span></label>
+                <label class="choice"><input type="radio" name="stage" value="Users"><span>Users</span></label>
+                <label class="choice"><input type="radio" name="stage" value="Revenue"><span>Revenue</span></label>
+              </div>
+            </fieldset>
+
+            <div class="field q wide" data-field="customer" data-short="your customer" data-msg="Please say who your customer is, or your best guess.">
+              <label for="f-customer"><span class="n">4<span class="vh">. </span></span>Who is your customer, or your best guess at who it will be?</label>
+              <p class="hint" id="h-customer">A guess is fine. It&rsquo;s where we start in your first week.</p>
+              <textarea id="f-customer" name="customer" rows="4" maxlength="1000" aria-describedby="h-customer c-customer" required></textarea>
+              <p class="count" id="c-customer">Up to 1,000 characters</p>
+            </div>
+
+            <h3 class="part" id="part-room"><span>You and the room</span> <span class="part-left" id="head-left-part-room"></span></h3>
+
+            <div class="field q wide" data-field="hardestThing" data-short="the hardest thing you have done" data-msg="Please describe the hardest thing you have done or built.">
+              <label for="f-hardestThing"><span class="n">5<span class="vh">. </span></span>What is the hardest thing you have done or built before this?</label>
+              <p class="hint" id="h-hardestThing">At work, in research or outside both. Say what made it hard.</p>
+              <textarea id="f-hardestThing" name="hardestThing" rows="5" maxlength="1500" aria-describedby="h-hardestThing c-hardestThing" required></textarea>
+              <p class="count" id="c-hardestThing">Up to 1,500 characters</p>
+            </div>
+
+            <div class="field q wide" data-field="whyNyc" data-short="why New York" data-msg="Please say why New York, and why now.">
+              <label for="f-whyNyc"><span class="n">6<span class="vh">. </span></span>Why New York, and why now?</label>
+              <textarea id="f-whyNyc" name="whyNyc" rows="4" maxlength="1000" aria-describedby="c-whyNyc" required></textarea>
+              <p class="count" id="c-whyNyc">Up to 1,000 characters</p>
+            </div>
+
+            <div class="field q wide" data-field="introWish" data-short="who you need to meet" data-msg="Please say who you most need to meet.">
+              <label for="f-introWish"><span class="n">7<span class="vh">. </span></span>Who do you most need to meet in the next three months?</label>
+              <p class="hint" id="h-introWish">Customers, partners, engineers, other founders. Names or kinds of people.</p>
+              <textarea id="f-introWish" name="introWish" rows="4" maxlength="1000" aria-describedby="h-introWish c-introWish" required></textarea>
+              <p class="count" id="c-introWish">Up to 1,000 characters</p>
+            </div>
+
+            <div class="field q wide" data-field="canHelpWith" data-short="what you could help with" data-msg="Please say what you could help another resident with.">
+              <label for="f-canHelpWith"><span class="n">8<span class="vh">. </span></span>What could you help another resident with?</label>
+              <p class="hint" id="h-canHelpWith">A skill, a kind of introduction, something you&rsquo;ve been through.</p>
+              <textarea id="f-canHelpWith" name="canHelpWith" rows="4" maxlength="1000" aria-describedby="h-canHelpWith c-canHelpWith" required></textarea>
+              <p class="count" id="c-canHelpWith">Up to 1,000 characters</p>
+            </div>
+
+            <h3 class="part" id="part-logistics"><span>Logistics</span> <span class="part-left" id="head-left-part-logistics"></span></h3>
+
+            <div class="field q wide" role="group" aria-labelledby="q9">
+              <p class="q-title" id="q9"><span class="n">9<span class="vh">. </span></span>A few quick ones</p>
+
+              <fieldset class="sub" data-field="team" data-short="just you, or a teammate" data-msg="Please say whether it is just you, or you and a teammate." role="radiogroup" aria-labelledby="l-team" aria-required="true">
+                <legend id="l-team">Is it just you?</legend>
+                <div class="choices">
+                  <label class="choice"><input type="radio" name="team" value="Just me" required><span>Just me</span></label>
+                  <label class="choice"><input type="radio" name="team" value="Me and one teammate"><span>Me and one teammate</span></label>
+                </div>
+              </fieldset>
+
+              <!-- Shown only for a team of two. Without JavaScript it stays in view, so the form still works. -->
+              <div class="sub" data-field="teammate" data-short="your teammate" id="teammate-field">
+                <label for="f-teammate">Your teammate&rsquo;s name and LinkedIn <span class="opt">(if you&rsquo;re bringing one)</span></label>
+                <input id="f-teammate" name="teammate" type="text" maxlength="300">
+              </div>
+
+              <fieldset class="sub" data-field="daysPerWeek" data-short="days a week" data-msg="Please choose how many days a week you can be in." role="radiogroup" aria-labelledby="l-daysPerWeek" aria-required="true">
+                <legend id="l-daysPerWeek">Days a week you can be in the office</legend>
+                <div class="choices">
+                  <label class="choice"><input type="radio" name="daysPerWeek" value="2" required><span>2</span></label>
+                  <label class="choice"><input type="radio" name="daysPerWeek" value="3"><span>3</span></label>
+                  <label class="choice"><input type="radio" name="daysPerWeek" value="4"><span>4</span></label>
+                  <label class="choice"><input type="radio" name="daysPerWeek" value="5"><span>5</span></label>
+                </div>
+              </fieldset>
+
+              <fieldset class="sub" data-field="canStart" data-short="your start date" data-msg="Please say whether you can start on January 14." role="radiogroup" aria-labelledby="l-canStart" aria-required="true">
+                <legend id="l-canStart">Can you start Thursday, January 14?</legend>
+                <div class="choices">
+                  <label class="choice"><input type="radio" name="canStart" value="Yes, from Jan 14" required><span>Yes, from Jan 14</span></label>
+                  <label class="choice"><input type="radio" name="canStart" value="Later in January"><span>Later in January</span></label>
+                  <label class="choice"><input type="radio" name="canStart" value="Not sure yet"><span>Not sure yet</span></label>
+                </div>
+              </fieldset>
+            </div>
+
+            <div class="trap" aria-hidden="true">
+              <label for="f-blank">Leave this field empty</label>
+              <input id="f-blank" name="leave_blank" type="text" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
+            </div>
+
+            <p class="before-send wide">Your answers are private. Only the two partners at Comma read them. You&rsquo;ll hear from me by January 11, sooner if a call makes sense. Calls are January 4 to 8.<span id="send-to" hidden> I&rsquo;ll write to <strong class="addr" id="send-to-email"></strong>.</span> If you spot a mistake after sending, you can fix it and send again.</p>
+            <p class="send-left wide" id="send-left" hidden></p>
+            <p class="form-problem wide" id="apply-problem" role="alert" hidden></p>
+            <p class="wide"><button class="btn dark" type="submit" id="send">Send application</button></p>
+          </form>
+
+          <div class="thanks-box" id="apply-thanks" role="group" aria-labelledby="apply-title thanks-line" tabindex="-1" hidden>
+            <p class="thanks" id="thanks-line">Thank you<span id="thanks-name"></span>. I&rsquo;ll reply<span hidden> to <span class="addr" id="thanks-email"></span></span> by January&nbsp;11, sooner if a call makes sense.</p>
+            <p class="thanks-sign">Adarsh</p>
+            <p class="after-note" id="thanks-when" hidden></p>
+            <p class="after-note" id="thanks-receipt" hidden>A receipt is on its way to that address. If it hasn&rsquo;t arrived in a few minutes, the address may be wrong.</p>
+            <p class="after-note" id="thanks-noreceipt" hidden>There is no confirmation email. This page is your record, and it will still be here if you come back in this browser.</p>
+            <details class="copy" id="thanks-copy" hidden><summary>Read what you sent</summary><dl class="answers" id="thanks-answers"></dl></details>
+            <p class="row" id="thanks-actions" hidden><button type="button" class="btn small line" id="thanks-copy-btn" hidden>Copy my answers</button> <button type="button" class="btn small line" id="thanks-fix">Fix something and send again</button></p>
+            <p class="forget-row" id="forget-row" hidden><button type="button" class="linkish" id="thanks-forget">Remove my copy from this browser</button></p>
+            <div class="forget" id="forget-confirm" role="group" aria-labelledby="forget-confirm-text" hidden>
+              <p id="forget-confirm-text">Remove your copy from this browser? I still have the application you sent, but this page will stop showing it.</p>
+              <p class="row"><button type="button" class="btn small line" id="forget-keep">Keep my copy</button> <button type="button" class="btn small line" id="forget-go">Remove it</button></p>
+            </div>
+            <div class="forget" id="forget-undo" hidden>
+              <p>Your answers are no longer kept in this browser. I still have the application you sent. You can bring your copy back for the next minute.</p>
+              <p class="row"><button type="button" class="btn small line" id="forget-undo-btn">Undo, keep my copy</button></p>
+            </div>
+          </div>
+          <p class="vh" id="sr-status" role="status"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <p>Comma Capital invests at the earliest stages, from New York City and San Francisco.</p>
+    <p id="contact-line" hidden>Questions about the residency? <span class="together">Write to <a data-contact-link></a>.</span></p>
+    <p><a href="https://comma.vc/">comma.vc</a></p>
+  </footer>
+
+  <script>
+    /* The residency application. The service decides what is valid; these
+       checks repeat its rules so mistakes show up before anything is sent.
+       Sending an application only stores it for review. */
+    (function () {
+      var body = document.body;
+      var section = document.getElementById('apply');
+      var form = document.getElementById('apply-form');
+      if (!section || !form) return;
+      var byId = function (id) { return document.getElementById(id); };
+
+      var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+      // The profile line takes LinkedIn, or another page about the person.
+      var LINK = /^(https?:\/\/)?([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}(\/\S*)?$/i;
+      var ON_LINKEDIN = /^(https?:\/\/)?([a-z0-9-]+\.)*linkedin\.com(\/|$)/i;
+      var LINKEDIN_PROFILE = /^(https?:\/\/)?([a-z0-9-]+\.)*linkedin\.com\/(in|pub)\/[^\/\s?#]+/i;
+      var BAD_LINK = 'Please enter a link, for example linkedin.com/in/yourname or your own site.';
+      var NOT_A_PROFILE = 'That LinkedIn link is not a personal profile. Use yours, for example linkedin.com/in/yourname, or your own site.';
+      var HANDLE = /^@?[a-z0-9][a-z0-9_%-]{2,99}$/i;
+      var NOT_A_HANDLE = /^(none|nope|null|private|n-a)$/i;
+      // Slips of the finger in the commonest mail domains.
+      var TYPOS = {
+        'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmal.com': 'gmail.com', 'gnail.com': 'gmail.com', 'gamil.com': 'gmail.com',
+        'gmail.co': 'gmail.com', 'gmail.con': 'gmail.com', 'gmail.cmo': 'gmail.com', 'gmail.cm': 'gmail.com',
+        'hotmial.com': 'hotmail.com', 'hotmai.com': 'hotmail.com', 'hotmail.con': 'hotmail.com',
+        'yaho.com': 'yahoo.com', 'yahooo.com': 'yahoo.com', 'yahoo.con': 'yahoo.com',
+        'outlok.com': 'outlook.com', 'outloo.com': 'outlook.com', 'outlook.con': 'outlook.com',
+        'iclould.com': 'icloud.com', 'icoud.com': 'icloud.com', 'icloud.con': 'icloud.com'
+      };
+      var WITH_TEAMMATE = 'Me and one teammate';
+      var DRAFT = 'comma-residency-draft';
+      var SENT = 'comma-residency-sent';
+      var DAY_MS = 24 * 3600 * 1000;
+      var KEEP_DRAFT_MS = 30 * DAY_MS;
+      var KEEP_SENT_MS = 45 * DAY_MS;
+      var UNDO_MS = 60000;
+      var SEND_WAIT_MS = 20000;
+      var SUGGEST_WAIT_MS = 700;
+      // The still-to-do strip names this many answers, then counts the rest.
+      var TODO_SHOWN = 2;
+      // On a phone the strip is one line, so it never crowds out the answer being written.
+      var narrow = window.matchMedia ? window.matchMedia('(max-width: 36rem)') : { matches: false };
+
+      // Every field the service knows, in page order. Each holder says which
+      // field it is (data-field), what to call it in a short list (data-short)
+      // and what to say when it is empty (data-msg).
+      var holders = Array.prototype.slice.call(form.querySelectorAll('[data-field]'));
+      var names = holders.map(function (el) { return el.getAttribute('data-field'); });
+      var holderOf = function (name) { return holders[names.indexOf(name)]; };
+      var inputsOf = function (name) { return Array.prototype.slice.call(form.querySelectorAll('[name="' + name + '"]')); };
+      var shortOf = function (name) { return holderOf(name).getAttribute('data-short') || name; };
+      var areas = Array.prototype.slice.call(form.querySelectorAll('textarea'));
+      var number = function (n) { return n.toLocaleString('en-US'); };
+
+      var titleOpen = byId('title-open');
+      var thanks = byId('apply-thanks');
+      var problem = byId('apply-problem');
+      var todo = byId('todo');
+      var todoList = byId('todo-list');
+      var spoken = byId('sr-status');
+      var restored = byId('draft-restored');
+      var carryOn = byId('draft-continue');
+      var tools = byId('draft-tools');
+      var confirmBox = byId('draft-confirm');
+      var undoBox = byId('draft-undo');
+      var resend = byId('resend');
+      var send = byId('send');
+      var teammateField = byId('teammate-field');
+      var heroApply = byId('hero-apply');
+      var topApply = byId('top-apply');
+      var heroNote = byId('hero-note');
+      var invited = document.querySelector('.cta-invited');
+      var heroNoteFirst = heroNote ? heroNote.innerHTML : '';
+      var skip = byId('skip');
+
+      // A way to reach a person, shown only once an address is set on <body data-contact>.
+      var contact = (body.getAttribute('data-contact') || '').trim();
+      if (!EMAIL.test(contact)) contact = '';
+      if (contact) {
+        Array.prototype.forEach.call(document.querySelectorAll('[data-contact-link]'), function (link) {
+          link.href = 'mailto:' + contact;
+          link.textContent = contact;
+        });
+        byId('contact-line').hidden = false;
+        byId('closed-next-contact').hidden = false;
+        byId('closed-ask').hidden = false;
+      }
+
+      // The words a field is asked in, for showing answers back to their writer.
+      function labelOf(name) {
+        var label = holderOf(name).querySelector('label, legend');
+        if (!label) return name;
+        var copy = label.cloneNode(true);
+        Array.prototype.forEach.call(copy.querySelectorAll('.opt'), function (el) { el.remove(); });
+        return copy.textContent.replace(/\s+/g, ' ').trim();
+      }
+      function listAnswers(list, answers) {
+        list.textContent = '';
+        names.forEach(function (name) {
+          var value = answers[name];
+          if (typeof value !== 'string' || !value.trim()) return;
+          var dt = document.createElement('dt');
+          dt.textContent = labelOf(name);
+          var dd = document.createElement('dd');
+          dd.textContent = value.trim();
+          list.appendChild(dt);
+          list.appendChild(dd);
+        });
+      }
+      // The answers as plain text, for someone who wants their own copy.
+      function copyButton(button, getAnswers) {
+        if (!navigator.clipboard || !navigator.clipboard.writeText) return;
+        button.hidden = false;
+        button.addEventListener('click', function () {
+          var answers = getAnswers();
+          var text = names.filter(function (name) { return typeof answers[name] === 'string' && answers[name].trim(); })
+            .map(function (name) { return labelOf(name) + '\n' + answers[name].trim(); }).join('\n\n');
+          navigator.clipboard.writeText(text).then(function () {
+            button.textContent = 'Copied';
+            say('Your answers are copied.');
+            setTimeout(function () { button.textContent = 'Copy my answers'; }, 2500);
+          }, function () {
+            say('Copying did not work. Open the answers and select them instead.');
+          });
+        });
+      }
+      function hasAny(answers) {
+        return names.some(function (name) { return typeof answers[name] === 'string' && answers[name].trim(); });
+      }
+      function dateWords(at) {
+        return new Date(at).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+      }
+
+      // Said aloud to screen readers, without moving anything on the page.
+      var sayTimer = 0;
+      function hush() {
+        clearTimeout(sayTimer);
+        spoken.textContent = '';
+      }
+      function say(message) {
+        hush();
+        sayTimer = setTimeout(function () { spoken.textContent = message; }, 50);
+      }
+
+      // The buttons that lead to the form say where things stand.
+      function point(hero, top) {
+        heroApply.textContent = hero;
+        topApply.textContent = top;
+      }
+
+      // Answers are kept in this browser while you write, so closing the page
+      // does not lose them. Nothing is sent anywhere until you press Send.
+      var store = null;
+      try {
+        store = window.localStorage;
+        store.setItem(DRAFT + '-check', '1');
+        store.removeItem(DRAFT + '-check');
+      } catch (_) { store = null; /* private mode or storage off: writing still works */ }
+
+      function read(key, keepMs) {
+        if (!store) return null;
+        try {
+          var record = JSON.parse(store.getItem(key) || 'null');
+          if (!record || !record.answers) return null;
+          if (Date.now() - (record.at || 0) > keepMs) {
+            store.removeItem(key);
+            return null;
+          }
+          return record;
+        } catch (_) { return null; }
+      }
+      function write(key, record) {
+        if (!store) return;
+        try { store.setItem(key, JSON.stringify(record)); } catch (_) { /* storage full: writing still works */ }
+      }
+      function drop(key) {
+        if (!store) return;
+        try { store.removeItem(key); } catch (_) { /* nothing to clear */ }
+      }
+
+      // On the closed page, the line under the notice says what this visitor can still do.
+      function closedNext(text, linkText) {
+        var next = byId('closed-next');
+        next.textContent = text;
+        if (!linkText) return;
+        var link = document.createElement('a');
+        link.href = '#apply';
+        link.textContent = linkText;
+        next.appendChild(document.createTextNode(' '));
+        next.appendChild(link);
+        next.appendChild(document.createTextNode('.'));
+      }
+
+      // ----- after sending: the page remembers, open or closed -----
+      // "fresh" is the moment of sending. "closed" is a visit after applications shut.
+      function showSent(record, fresh, closed) {
+        var answers = record.answers;
+        var first = String(answers.fullName || '').trim().split(/\s+/)[0] || '';
+        byId('thanks-name').textContent = first && first.length <= 40 ? ', ' + first : '';
+        var to = byId('thanks-email');
+        to.textContent = answers.email || '';
+        to.parentNode.hidden = !answers.email;
+        byId('thanks-when').textContent = 'Sent ' + dateWords(record.at) + '.' + (closed ? ' Applications are now closed, and yours is in.' : '');
+        byId('thanks-when').hidden = false;
+        // Whether an email follows is said once, at the moment of sending.
+        byId('thanks-receipt').hidden = !(fresh && record.receipt);
+        byId('thanks-noreceipt').hidden = !(fresh && !record.receipt);
+        listAnswers(byId('thanks-answers'), answers);
+        byId('thanks-copy').hidden = false;
+        byId('thanks-actions').hidden = false;
+        byId('forget-row').hidden = false;
+        byId('forget-confirm').hidden = true;
+        byId('forget-undo').hidden = true;
+        byId('thanks-fix').hidden = Boolean(closed);
+        if (closed) {
+          byId('title-closed').textContent = 'Got it.';
+          byId('closed-text').hidden = true;
+          closedNext('Your application is in.', 'See what you sent');
+          topApply.classList.remove('when-open');
+          topApply.textContent = 'Applied';
+        } else {
+          titleOpen.textContent = 'Got it.';
+          section.classList.add('sent');
+          section.classList.remove('resending');
+          sendLabel = 'Send application';
+          send.textContent = sendLabel;
+          resend.hidden = true;
+          form.hidden = true;
+          skip.href = '#apply';
+          point('See what you sent', 'Applied');
+          heroNote.textContent = 'Your application is in. I’ll reply by January 11.';
+          invited.hidden = true;
+        }
+        thanks.hidden = false;
+        if (fresh) {
+          section.scrollIntoView({ block: 'start' });
+          thanks.focus({ preventScroll: true });
+        }
+      }
+      // Removing the browser's copy asks first and can be undone for a minute,
+      // because with no receipt this page is the only record the person has.
+      var forgotten = null;
+      var forgetTimer = 0;
+      function endForget(timedOut) {
+        clearTimeout(forgetTimer);
+        forgotten = null;
+        var inside = byId('forget-undo').contains(document.activeElement);
+        byId('forget-undo').hidden = true;
+        byId('thanks-when').textContent = 'Your answers are no longer kept in this browser. I still have the application you sent.';
+        byId('thanks-when').hidden = false;
+        if (timedOut) say('The minute to undo has passed.');
+        if (inside) thanks.focus({ preventScroll: true });
+      }
+      byId('thanks-forget').addEventListener('click', function () {
+        byId('forget-row').hidden = true;
+        byId('forget-confirm').hidden = false;
+        byId('forget-keep').focus();
+      });
+      byId('forget-keep').addEventListener('click', function () {
+        byId('forget-confirm').hidden = true;
+        byId('forget-row').hidden = false;
+        byId('thanks-forget').focus();
+      });
+      byId('forget-go').addEventListener('click', function () {
+        forgotten = { sent: read(SENT, KEEP_SENT_MS), draft: read(DRAFT, KEEP_DRAFT_MS) };
+        drop(SENT);
+        drop(DRAFT);
+        byId('forget-confirm').hidden = true;
+        byId('thanks-copy').hidden = true;
+        byId('thanks-actions').hidden = true;
+        byId('thanks-receipt').hidden = true;
+        byId('thanks-noreceipt').hidden = true;
+        byId('thanks-when').hidden = true;
+        byId('forget-undo').hidden = false;
+        // There is nothing left here to see, so the buttons stop offering it.
+        point('Application sent', 'Applied');
+        closedNext('Your application is in.');
+        say('Your answers are no longer kept in this browser. You can bring your copy back for the next minute.');
+        byId('forget-undo-btn').focus();
+        forgetTimer = setTimeout(function () { endForget(true); }, UNDO_MS);
+      });
+      byId('forget-undo-btn').addEventListener('click', function () {
+        if (!forgotten || !forgotten.sent) return;
+        var kept = forgotten;
+        clearTimeout(forgetTimer);
+        forgotten = null;
+        write(SENT, kept.sent);
+        if (kept.draft) write(DRAFT, kept.draft);
+        showSent(kept.sent, false, body.getAttribute('data-applications') === 'closed');
+        say('Your copy is back.');
+        byId('thanks-forget').focus();
+      });
+
+      // Closed by hand (data-applications="closed") or by the clock (data-closes).
+      var closes = Date.parse(body.getAttribute('data-closes') || '');
+      if (closes && Date.now() >= closes) body.setAttribute('data-applications', 'closed');
+      if (body.getAttribute('data-applications') === 'closed') {
+        var wasSent = read(SENT, KEEP_SENT_MS);
+        var unsent = read(DRAFT, KEEP_DRAFT_MS);
+        if (wasSent) {
+          // Someone who applied is told so by name, not left with the general notice.
+          showSent(wasSent, false, true);
+          copyButton(byId('thanks-copy-btn'), function () { return wasSent.answers; });
+        } else if (unsent && hasAny(unsent.answers)) {
+          // Answers written but never sent are shown back, so they are not lost with the form.
+          listAnswers(byId('closed-answers'), unsent.answers);
+          copyButton(byId('closed-copy'), function () { return unsent.answers; });
+          byId('closed-contact').hidden = !contact;
+          byId('closed-draft').hidden = false;
+          closedNext('You have unsent answers saved in this browser.', 'See them');
+        }
+        return;
+      }
+      if (!window.fetch) return;
+      document.documentElement.classList.add('js');
+
+      var endpoint = form.getAttribute('action');
+      if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) endpoint = 'http://localhost:4180/api/apply';
+      // The page can be up before the service is. Then nothing invites an application that cannot be sent.
+      if (!endpoint) {
+        section.classList.add('soon');
+        titleOpen.textContent = 'Not open yet';
+        byId('apply-notopen').hidden = false;
+        // Nothing leads to a form that is not there: the buttons give way to one plain line.
+        skip.hidden = true;
+        topApply.hidden = true;
+        heroApply.parentNode.hidden = true;
+        invited.hidden = true;
+        byId('hero-soon').hidden = false;
+        return;
+      }
+
+      function valueOf(name) {
+        var el = form.elements[name];
+        return el ? String(el.value || '').trim() : '';
+      }
+      function answersNow() {
+        var out = {};
+        names.forEach(function (name) { out[name] = form.elements[name] ? form.elements[name].value : ''; });
+        return out;
+      }
+      function fill(answers) {
+        form.reset();
+        names.forEach(function (name) {
+          var value = answers && answers[name];
+          if (typeof value === 'string' && value && form.elements[name]) form.elements[name].value = value;
+        });
+      }
+      function focusField(name) {
+        var el = inputsOf(name)[0];
+        if (el) el.focus();
+      }
+      // A link that goes to one field: its short name, and focus on arrival.
+      function jump(name) {
+        var link = document.createElement('a');
+        link.href = '#' + ((inputsOf(name)[0] || {}).id || 'l-' + name);
+        link.textContent = shortOf(name);
+        link.addEventListener('click', function (e) {
+          e.preventDefault();
+          focusField(name);
+        });
+        return link;
+      }
+      // Adds or removes one id in a control's aria-describedby.
+      function describe(el, id, on) {
+        var ids = (el.getAttribute('aria-describedby') || '').split(' ').filter(function (x) { return x && x !== id; });
+        if (on) ids.push(id);
+        if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+        else el.removeAttribute('aria-describedby');
+      }
+
+      function check(name, value) {
+        if (!value) {
+          if (name === 'teammate') return valueOf('team') === WITH_TEAMMATE ? "Please add your teammate's name and LinkedIn." : '';
+          return holderOf(name).getAttribute('data-msg') || '';
+        }
+        if (name === 'email' && !EMAIL.test(value)) return 'Please enter a valid email address.';
+        if (name === 'linkedinUrl') {
+          // A linkedin.com address has to be a profile. Anything else has to be a link.
+          if (ON_LINKEDIN.test(value)) return LINKEDIN_PROFILE.test(value) ? '' : NOT_A_PROFILE;
+          if (!LINK.test(value)) return BAD_LINK;
+        }
+        return '';
+      }
+
+      // Shows or clears the message under one field and ties it to the field
+      // for screen readers. For a set of choices the message is tied to the set
+      // and to each choice in it, so it is heard wherever focus lands.
+      function mark(name, message) {
+        var holder = holderOf(name);
+        if (!holder) return;
+        var id = 'e-' + name;
+        var note = byId(id);
+        var group = holder.tagName === 'FIELDSET';
+        var targets = inputsOf(name).concat(group ? [holder] : []);
+        targets.forEach(function (el) {
+          describe(el, id, Boolean(message));
+          if (el === holder || !group) {
+            if (message) el.setAttribute('aria-invalid', 'true');
+            else el.removeAttribute('aria-invalid');
+          }
+        });
+        if (!message) {
+          if (note) note.remove();
+          return;
+        }
+        if (!note) {
+          note = document.createElement('p');
+          note.className = 'error';
+          note.id = id;
+          holder.appendChild(note);
+        }
+        note.textContent = message;
+      }
+
+      // How much is left, in the words the top of the page used: details, and questions.
+      // Question 9 has a few parts and still counts once.
+      function leftWords(list, joiner) {
+        var details = 0;
+        var questions = 0;
+        var nine = false;
+        list.forEach(function (name) {
+          var part = parts.filter(function (p) { return p.names.indexOf(name) !== -1; })[0];
+          if (part && part.id === 'part-about') details += 1;
+          else if (part && part.id === 'part-logistics') nine = true;
+          else questions += 1;
+        });
+        if (nine) questions += 1;
+        var out = [];
+        if (details) out.push(details + (details === 1 ? ' detail' : ' details'));
+        if (questions) out.push(questions + (questions === 1 ? ' question' : ' questions'));
+        return out.join(joiner || ' and ');
+      }
+
+      // After a Send that did not go through: what is still to do, as links,
+      // kept in step with the notes under the fields as they are fixed.
+      var tried = false;
+      function tally(announce) {
+        var bad = names.filter(function (name) { return byId('e-' + name); });
+        todoList.textContent = '';
+        if (!tried || !bad.length) {
+          todo.hidden = true;
+          document.documentElement.classList.remove('has-todo');
+          return;
+        }
+        document.documentElement.classList.add('has-todo');
+        // A phone gets the count and the next one. A wider screen gets two and how many more.
+        var shown = narrow.matches ? 1 : TODO_SHOWN;
+        byId('todo-count').textContent = leftWords(bad, ', ');
+        byId('todo-words').textContent = leftWords(bad);
+        bad.slice(0, shown).forEach(function (name) {
+          var item = document.createElement('li');
+          item.appendChild(jump(name));
+          todoList.appendChild(item);
+        });
+        if (bad.length > shown && !narrow.matches) {
+          var more = document.createElement('li');
+          more.className = 'more';
+          more.textContent = 'and the rest below';
+          todoList.appendChild(more);
+        }
+        todo.hidden = false;
+        if (announce) {
+          // The same list, read out: the first few by name, then how many more.
+          var first = bad.slice(0, TODO_SHOWN).map(shortOf).join(' and ');
+          say('Not sent yet. Still to do: ' + leftWords(bad) + (bad.length > TODO_SHOWN ? ', starting with ' : ': ') + first + '. Each has a note under it, and this list stays at the top of the form.');
+        }
+      }
+
+      function show(errors) {
+        var first = null;
+        tried = true;
+        names.forEach(function (name) {
+          mark(name, errors[name] || '');
+          if (errors[name] && !first) first = name;
+        });
+        tally(true);
+        if (first) focusField(first);
+      }
+
+      // When a send fails the answers are safe twice over, and the message says so.
+      var KEPT = store
+        ? 'Your answers are still here, and they are saved in this browser if you would rather come back later.'
+        : 'Your answers are still here.';
+      function fail(message) {
+        problem.textContent = message;
+        if (contact) {
+          var to = document.createElement('a');
+          to.className = 'addr';
+          to.href = 'mailto:' + contact;
+          to.textContent = contact;
+          problem.appendChild(document.createTextNode(' If it keeps failing, write to '));
+          problem.appendChild(to);
+          problem.appendChild(document.createTextNode('.'));
+        }
+        problem.hidden = false;
+      }
+
+      // The teammate line only appears when there is a teammate.
+      function syncTeammate(announce) {
+        var on = valueOf('team') === WITH_TEAMMATE;
+        var was = !teammateField.hidden;
+        teammateField.hidden = !on;
+        form.elements.teammate.setAttribute('aria-required', String(on));
+        if (!on) mark('teammate', '');
+        if (announce && on && !was) say('A line for your teammate’s name and LinkedIn has been added below.');
+      }
+
+      // The four parts of the form, and the fields in each.
+      var parts = [];
+      Array.prototype.forEach.call(form.querySelectorAll('.part, [data-field]'), function (el) {
+        if (el.classList.contains('part')) parts.push({ id: el.id, names: [] });
+        else if (parts.length) parts[parts.length - 1].names.push(el.getAttribute('data-field'));
+      });
+      // What is still needed before sending, in page order.
+      function missing() {
+        return names.filter(function (name) {
+          if (valueOf(name)) return false;
+          if (name === 'teammate') return valueOf('team') === WITH_TEAMMATE;
+          return holderOf(name).hasAttribute('data-msg');
+        });
+      }
+      // How much of each part is left: beside the form, in each part's heading,
+      // and as a short list above the Send button. Returns the first unanswered
+      // field, which is where "carry on" goes.
+      function progress() {
+        var left = missing();
+        parts.forEach(function (part) {
+          var n = part.names.filter(function (name) { return left.indexOf(name) !== -1; }).length;
+          // Question 9 has a few parts and counts once, here as in the list of what is left.
+          if (part.id === 'part-logistics' && n) n = 1;
+          var text = n ? n + ' to go' : 'Done';
+          [byId('left-' + part.id), byId('head-left-' + part.id)].forEach(function (el) {
+            if (el) el.textContent = text;
+          });
+        });
+        var next = left[0] || '';
+        carryOn.textContent = next ? 'Carry on: ' + shortOf(next) : 'All filled in. Go to Send';
+
+        var started = hasAny(answersNow());
+        var list = byId('send-left');
+        list.textContent = '';
+        list.hidden = !started || !left.length;
+        if (!list.hidden) {
+          list.appendChild(document.createTextNode('Still to do before you send: ' + (left.length > 3 ? leftWords(left) + ', starting with ' : '')));
+          left.slice(0, 3).forEach(function (name, i) {
+            if (i) list.appendChild(document.createTextNode(', '));
+            list.appendChild(jump(name));
+          });
+          list.appendChild(document.createTextNode('.'));
+        }
+        // Start over is on offer as soon as there is something to clear.
+        tools.hidden = !store || !started || !confirmBox.hidden || !undoBox.hidden || !resend.hidden;
+        if (!tools.hidden || !confirmBox.hidden || !undoBox.hidden || !resend.hidden) tools.classList.remove('held');
+        return next;
+      }
+
+      // Under each long answer: its limit, then how much room is left once it
+      // is most of the way there. Read out with the field, not on every key.
+      function count(el) {
+        var note = byId('c-' + el.name);
+        if (!note) return;
+        if (el.tagName !== 'TEXTAREA') return note.remove();
+        var max = Number(el.getAttribute('maxlength'));
+        var left = max - el.value.length;
+        note.className = left === 0 ? 'count full' : 'count';
+        note.textContent = left <= max * 0.15 ? number(left) + ' characters left' : 'Up to ' + number(max) + ' characters';
+        if (left === 0 && !el.full) say('That is the limit of ' + number(max) + ' characters for this answer.');
+        el.full = left === 0;
+      }
+
+      // A paste longer than the room left is cut short by the browser. Say so,
+      // rather than lose the end of an answer quietly.
+      function wasCut(el) {
+        var message = 'Your paste was cut off at ' + number(Number(el.getAttribute('maxlength'))) + ' characters, the limit here.';
+        var note = byId('c-' + el.name);
+        if (!note) {
+          note = document.createElement('p');
+          note.id = 'c-' + el.name;
+          el.insertAdjacentElement('afterend', note);
+        }
+        note.className = 'count cut';
+        note.textContent = message;
+        el.full = true;
+        say(message);
+      }
+
+      // An answer box grows with what is written in it. Browsers that can do
+      // this by themselves are left to; the rest are sized here.
+      var grows = !!(window.CSS && CSS.supports && CSS.supports('field-sizing', 'content'));
+      function fit(el) {
+        if (grows) return;
+        el.style.height = 'auto';
+        el.style.height = (el.scrollHeight + 2) + 'px';
+      }
+
+      // Beside the Send button: the address a reply will go to, once it looks like one.
+      function echoEmail() {
+        var value = valueOf('email');
+        var ok = EMAIL.test(value);
+        byId('send-to-email').textContent = ok ? value : '';
+        byId('send-to').hidden = !ok;
+      }
+
+      // "anagarcia" becomes "linkedin.com/in/anagarcia", in plain sight.
+      var linkHint = byId('h-linkedinUrl').textContent;
+      function tidyLink() {
+        var el = form.elements.linkedinUrl;
+        var value = el.value.trim();
+        if (!value || !HANDLE.test(value) || NOT_A_HANDLE.test(value)) return;
+        el.value = 'linkedin.com/in/' + value.replace(/^@/, '');
+        var message = 'Filled in as ' + el.value + '. Check that it is yours.';
+        byId('h-linkedinUrl').textContent = message;
+        say(message);
+      }
+
+      // A likely slip in the mail domain gets a suggestion, never a correction.
+      // It shows while the address is still being typed, so it is the next stop
+      // for a keyboard, not something behind it.
+      var suggestTimer = 0;
+      function suggestionFor(raw) {
+        var value = String(raw).trim();
+        var at = value.lastIndexOf('@');
+        var better = at > 0 ? TYPOS[value.slice(at + 1).toLowerCase()] : '';
+        return better ? value.slice(0, at + 1) + better : '';
+      }
+      function suggestEmail() {
+        clearTimeout(suggestTimer);
+        var el = form.elements.email;
+        var fixed = suggestionFor(el.value);
+        var old = byId('s-email');
+        if (old && old.getAttribute('data-fixed') === fixed) return;
+        if (old) old.remove();
+        describe(el, 's-email', Boolean(fixed));
+        if (!fixed) return;
+        var note = document.createElement('p');
+        note.className = 'hint after';
+        note.id = 's-email';
+        note.setAttribute('data-fixed', fixed);
+        note.appendChild(document.createTextNode('Did you mean '));
+        var use = document.createElement('button');
+        use.type = 'button';
+        use.className = 'linkish';
+        use.textContent = fixed;
+        use.setAttribute('aria-label', 'Use ' + fixed);
+        use.addEventListener('click', function () {
+          el.value = fixed;
+          note.remove();
+          describe(el, 's-email', false);
+          changed('email');
+          el.focus();
+          say('Email changed to ' + fixed + '.');
+        });
+        note.appendChild(use);
+        note.appendChild(document.createTextNode('?'));
+        el.insertAdjacentElement('afterend', note);
+        say('Did you mean ' + fixed + '?');
+      }
+
+      var NOT_SAVED = ' Nothing saved yet.';
+      function saveDraft() {
+        if (!store) return;
+        var now = Date.now();
+        var answers = answersNow();
+        if (!hasAny(answers)) {
+          drop(DRAFT);
+          byId('draft-time').textContent = NOT_SAVED;
+          return;
+        }
+        write(DRAFT, { at: now, answers: answers });
+        byId('draft-time').textContent = ' Last saved at ' + new Date(now).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '.';
+      }
+
+      // Everything on the page that follows from what is in the form.
+      function refresh() {
+        syncTeammate(false);
+        areas.forEach(count);
+        areas.forEach(fit);
+        echoEmail();
+        progress();
+      }
+      // One field changed.
+      function changed(name) {
+        var had = Boolean(byId('e-' + name));
+        if (had) mark(name, check(name, valueOf(name)));
+        if (had && tried && !byId('e-' + name)) {
+          var still = names.filter(function (n) { return byId('e-' + n); });
+          say(still.length ? 'Fixed. ' + leftWords(still) + ' still to do.' : 'Fixed. Nothing left to do before you send.');
+        }
+        if (name === 'team') syncTeammate(true);
+        if (name === 'email') echoEmail();
+        tally(false);
+        progress();
+        saveDraft();
+      }
+
+      // ----- sending, and correcting what was sent -----
+      function sent(data) {
+        var answers = {};
+        names.forEach(function (name) { answers[name] = data[name]; });
+        var record = { at: Date.now(), answers: answers, receipt: body.getAttribute('data-receipt') === 'on' };
+        drop(DRAFT);
+        write(SENT, record);
+        tried = false;
+        showSent(record, true, false);
+      }
+      // A wrong address or a second thought: the answers go back into the form.
+      byId('thanks-fix').addEventListener('click', function () {
+        var record = read(SENT, KEEP_SENT_MS);
+        if (!record) return;
+        var draft = read(DRAFT, KEEP_DRAFT_MS);
+        fill(draft && draft.at > record.at ? draft.answers : record.answers);
+        section.classList.remove('sent');
+        section.classList.add('resending');
+        titleOpen.textContent = 'Apply';
+        thanks.hidden = true;
+        form.hidden = false;
+        restored.hidden = true;
+        byId('resend-text').textContent = 'You sent this on ' + dateWords(record.at) + '. Change what you need and send it again. I’ll read the latest one.';
+        resend.hidden = false;
+        skip.href = '#apply-form';
+        sendLabel = 'Send the corrected application';
+        send.textContent = sendLabel;
+        invited.hidden = true;
+        point('Back to your correction', 'Correcting');
+        heroNote.textContent = 'You are correcting the application you sent.';
+        refresh();
+        form.elements.email.focus();
+      });
+      byId('resend-cancel').addEventListener('click', function () {
+        var record = read(SENT, KEEP_SENT_MS);
+        drop(DRAFT);
+        if (record) showSent(record, true, false);
+      });
+
+      // ----- start over: asks first, and can be undone for a minute -----
+      var undo = null;
+      var undoTimer = 0;
+      var wasRestored = false;
+      function endUndo(timedOut) {
+        clearTimeout(undoTimer);
+        undo = null;
+        var inside = undoBox.contains(document.activeElement);
+        undoBox.hidden = true;
+        if (timedOut) say('The minute to undo has passed.');
+        if (inside) form.elements.fullName.focus();
+        progress();
+      }
+      byId('draft-reset').addEventListener('click', function () {
+        wasRestored = !restored.hidden;
+        restored.hidden = true;
+        confirmBox.hidden = false;
+        tools.hidden = true;
+        byId('draft-keep').focus();
+      });
+      byId('draft-keep').addEventListener('click', function () {
+        confirmBox.hidden = true;
+        restored.hidden = !wasRestored;
+        progress();
+        byId('draft-reset').focus();
+      });
+      byId('draft-clear').addEventListener('click', function () {
+        undo = answersNow();
+        form.reset();
+        drop(DRAFT);
+        byId('draft-time').textContent = NOT_SAVED;
+        tried = false;
+        names.forEach(function (name) { mark(name, ''); });
+        tally(false);
+        problem.hidden = true;
+        confirmBox.hidden = true;
+        undoBox.hidden = false;
+        refresh();
+        point('Apply by January 2', 'Apply');
+        heroNote.innerHTML = heroNoteFirst;
+        say('The form is empty. You can bring your answers back for the next minute.');
+        byId('draft-undo-btn').focus();
+        undoTimer = setTimeout(function () { endUndo(true); }, UNDO_MS);
+      });
+      byId('draft-undo-btn').addEventListener('click', function () {
+        if (!undo) return;
+        fill(undo);
+        clearTimeout(undoTimer);
+        undo = null;
+        undoBox.hidden = true;
+        byId('draft-restored-text').textContent = 'Your answers are back.';
+        restored.hidden = false;
+        refresh();
+        saveDraft();
+        pickedUp();
+        say('Your answers are back.');
+        carryOn.focus();
+      });
+      carryOn.addEventListener('click', function (e) {
+        e.preventDefault();
+        var next = progress();
+        if (next) focusField(next);
+        else send.focus();
+      });
+      // Someone with answers already here: the way in says so, and keeps the date.
+      function pickedUp() {
+        point('Carry on with your application', 'Carry on');
+        heroNote.textContent = 'Your answers are saved in this browser. Applications close January 2.';
+      }
+
+      // ----- where things stand when the page opens -----
+      var optional = teammateField.querySelector('.opt');
+      if (optional) optional.remove();
+      if (store) byId('draft-saved').hidden = false;
+      else {
+        byId('draft-unsaved').hidden = false;
+        tools.classList.remove('held');
+      }
+      // A copy can be taken at any point while writing, to finish somewhere else or to keep.
+      copyButton(byId('draft-copy'), answersNow);
+      copyButton(byId('thanks-copy-btn'), function () { return (read(SENT, KEEP_SENT_MS) || { answers: {} }).answers; });
+
+      var before = read(SENT, KEEP_SENT_MS);
+      var draft = read(DRAFT, KEEP_DRAFT_MS);
+      if (before) {
+        showSent(before, false, false);
+      } else if (draft && hasAny(draft.answers)) {
+        fill(draft.answers);
+        byId('draft-time').textContent = ' Last saved ' + dateWords(draft.at) + '.';
+        restored.hidden = false;
+        pickedUp();
+        say('Your answers from last time are back in the form.');
+      }
+      refresh();
+
+      var cut = '';
+      form.addEventListener('paste', function (e) {
+        var el = e.target;
+        var max = Number(el.getAttribute && el.getAttribute('maxlength'));
+        if (!max || !e.clipboardData || typeof el.selectionStart !== 'number') return;
+        var pasted = (e.clipboardData.getData('text') || '').replace(/\r\n/g, '\n').length;
+        var room = max - (el.value.length - (el.selectionEnd - el.selectionStart));
+        cut = pasted > room ? el.name : '';
+      });
+
+      form.setAttribute('novalidate', '');
+      form.addEventListener('input', function (e) {
+        var el = e.target;
+        var name = el.name;
+        if (!name || names.indexOf(name) === -1) return;
+        // Whatever was last read out describes the form as it was.
+        hush();
+        if (name === 'linkedinUrl') byId('h-linkedinUrl').textContent = linkHint;
+        if (undo) endUndo(false);
+        if (el.tagName === 'TEXTAREA') fit(el);
+        if (cut === name) wasCut(el);
+        else count(el);
+        cut = '';
+        if (name === 'email') {
+          clearTimeout(suggestTimer);
+          var stale = byId('s-email');
+          if (stale && stale.getAttribute('data-fixed') !== suggestionFor(el.value)) {
+            stale.remove();
+            describe(el, 's-email', false);
+          }
+          suggestTimer = setTimeout(suggestEmail, SUGGEST_WAIT_MS);
+        }
+        // The greeting for someone picking a draft back up has done its job once they are typing.
+        if (!restored.hidden) restored.hidden = true;
+        changed(name);
+      });
+      // An address or a profile link is checked as soon as it is left, not only at Send.
+      form.addEventListener('focusout', function (e) {
+        var name = e.target.name;
+        if (name !== 'email' && name !== 'linkedinUrl') return;
+        if (name === 'linkedinUrl') tidyLink();
+        else suggestEmail();
+        if (valueOf(name)) mark(name, check(name, valueOf(name)));
+        changed(name);
+      });
+      window.addEventListener('resize', function () {
+        areas.forEach(fit);
+        tally(false);
+      });
+
+      var sendLabel = 'Send application';
+      function sending(on) {
+        // Switched off for screen readers and clicks, but still focusable, so focus is never dropped.
+        send.setAttribute('aria-disabled', String(on));
+        if (on) send.setAttribute('data-sending', '');
+        else send.removeAttribute('data-sending');
+        form.setAttribute('aria-busy', String(on));
+        send.textContent = on ? 'Sending…' : sendLabel;
+        // Once it is over, "Sending" is no longer true. What happened is said by the message or the thank-you.
+        if (!on) hush();
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (send.getAttribute('aria-disabled') === 'true') return;
+        problem.hidden = true;
+
+        tidyLink();
+        var data = { leave_blank: form.elements.leave_blank.value };
+        var errors = {};
+        var bad = false;
+        names.forEach(function (name) {
+          data[name] = valueOf(name);
+          errors[name] = check(name, data[name]);
+          if (errors[name]) bad = true;
+        });
+        if (data.team !== WITH_TEAMMATE) data.teammate = '';
+        show(errors);
+        if (bad) return;
+
+        sending(true);
+        say('Sending your application.');
+        // A request that never answers is stopped, so the button does not say "Sending" forever.
+        var stop = window.AbortController ? new AbortController() : null;
+        var timer = stop ? setTimeout(function () { stop.abort(); }, SEND_WAIT_MS) : 0;
+        fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data), signal: stop ? stop.signal : undefined })
+          .then(function (res) {
+            return res.json().catch(function () { return {}; }).then(function (body) { return { status: res.status, body: body }; });
+          })
+          .then(function (res) {
+            sending(false);
+            if (res.status === 200 && res.body.ok) {
+              sent(data);
+            } else if (res.status === 422 && res.body.errors) {
+              show(res.body.errors);
+            } else if (res.status === 429) {
+              fail('We have received several applications from this connection in a short time. ' + KEPT + ' Please try again later.');
+            } else {
+              fail('We could not send your application. ' + KEPT + ' Please try again in a moment.');
+            }
+          })
+          .catch(function () {
+            sending(false);
+            fail(stop && stop.signal.aborted
+              ? 'That took too long, so we stopped waiting. ' + KEPT + ' Please try again.'
+              : 'We could not send your application. ' + KEPT + ' Please check your connection and try again.');
+          })
+          .then(function () {
+            clearTimeout(timer);
+            // Keep the message and the way to try again together.
+            if (!form.hidden && !problem.hidden) send.focus();
+          });
+      });
+    })();
+  </script>
+</body>
+</html>
