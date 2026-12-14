@@ -169,7 +169,7 @@ test('no draft carries a link into Slack, a shared invite or an em dash', () => 
   assert.match(callInviteEmail(app).body, /I'll confirm one\.\n\nMostly I want to hear what you're building and who you need to meet/);
 });
 
-test('every email is from Adarsh alone, and none mentions Homology, Arthur or Slack', () => {
+test('the receipt is from both partners, the three drafts from Adarsh alone, and none mentions Homology, Arthur or Slack', () => {
   const app = made({ fullName: 'Jane Smith' });
   const letters = {
     receipt: receiptEmail(app),
@@ -184,7 +184,8 @@ test('every email is from Adarsh alone, and none mentions Homology, Arthur or Sl
       assert.ok(!subject.toLowerCase().includes(word.toLowerCase()), `the ${name} subject mentions ${word}`);
       assert.ok(!body.toLowerCase().includes(word.toLowerCase()), `the ${name} mentions ${word}`);
     }
-    assert.ok(body.endsWith('\n\nAdarsh'), `the ${name} ends with the sign-off Adarsh, alone on its line`);
+    const sign = name === 'receipt' ? 'Adarsh and David' : 'Adarsh';
+    assert.ok(body.endsWith(`\n\n${sign}`), `the ${name} ends with the sign-off ${sign}, alone on its line`);
   }
 });
 

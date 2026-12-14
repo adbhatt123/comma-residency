@@ -21,6 +21,9 @@ export const CALL_INVITE_SUBJECT = 'Comma residency | quick call';
 export const WELCOME_SUBJECT = 'A seat in the Comma residency';
 export const DECLINE_SUBJECT = 'Your Comma residency application';
 export const SIGN_OFF = 'Adarsh';
+// The receipt goes out from the service, not from Adarsh's inbox, so it speaks
+// for both partners, as the page does. The other three are Adarsh's own drafts.
+export const RECEIPT_SIGN_OFF = 'Adarsh and David';
 
 // The dates the wording leans on, in one place.
 export const DECISION_DATE = 'January 11';
@@ -40,10 +43,10 @@ const greeting = (app) => {
   return name ? `Hi ${name},` : 'Hi there,';
 };
 
-const letter = (app, subject, paragraphs) => ({
+const letter = (app, subject, paragraphs, signOff = SIGN_OFF) => ({
   to: app.answers.email,
   subject,
-  body: [greeting(app), ...paragraphs, SIGN_OFF].join('\n\n'),
+  body: [greeting(app), ...paragraphs, signOff].join('\n\n'),
 });
 
 // Sent automatically when an application is saved. The applicant's name is
@@ -52,8 +55,8 @@ const letter = (app, subject, paragraphs) => ({
 export function receiptEmail(app) {
   return letter(app, RECEIPT_SUBJECT, [
     'Got your application for the Comma residency. Thanks for sending it in.',
-    `I read every one myself. You'll hear from me by ${DECISION_DATE}, sooner if a call makes sense.`,
-  ]);
+    `We read every one ourselves. You'll hear from us by ${DECISION_DATE}, sooner if a call makes sense.`,
+  ], RECEIPT_SIGN_OFF);
 }
 
 // The note inviting an applicant to a short call. With a booking link it

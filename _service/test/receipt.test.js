@@ -81,8 +81,8 @@ test('a saved application gets one short receipt, and the applicant sees the sam
     [
       'Hi Jane,',
       'Got your application for the Comma residency. Thanks for sending it in.',
-      "I read every one myself. You'll hear from me by January 11, sooner if a call makes sense.",
-      'Adarsh',
+      "We read every one ourselves. You'll hear from us by January 11, sooner if a call makes sense.",
+      'Adarsh and David',
     ].join('\n\n'),
   );
   assert.ok(!/[\u2013\u2014]/.test(body.subject + body.text), 'no em or en dashes');
@@ -226,6 +226,7 @@ test('the wording, on its own', () => {
   assert.equal(to, 'Test.Applicant@example.org');
   assert.equal(subject, 'Got your Comma residency application');
   assert.ok(body.startsWith('Hi Jane,\n\nGot your application for the Comma residency.'));
-  assert.ok(body.endsWith('\n\nAdarsh'));
+  assert.ok(body.endsWith('\n\nAdarsh and David'));
+  assert.ok(!/\b(I|me|my)\b/.test(body), 'it speaks for both partners');
   assert.ok(body.length < 400, 'short');
 });
