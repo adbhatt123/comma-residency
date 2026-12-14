@@ -80,7 +80,20 @@ test('the page is the residency page: no dashes used as punctuation, nothing lef
   assert.ok(!/[—–]/.test(page), 'no em or en dashes');
   assert.ok(!/homology/i.test(page));
   assert.ok(!/slack/i.test(page));
-  assert.match(page, /<link rel="canonical" href="https:\/\/residency\.comma\.vc\/">/);
+  assert.match(page, /<link rel="canonical" href="https:\/\/(residency\.comma\.vc|adbhatt123\.github\.io\/comma-residency)\/">/);
+});
+
+// The page lives at one of two addresses (see _tools/use-address.sh). Its three
+// address tags and the CNAME file must all say the same one.
+test('the page names one address everywhere, and the CNAME file matches it', async () => {
+  const url = page.match(/<link rel="canonical" href="([^"]+)">/)[1];
+  assert.ok(['https://residency.comma.vc/', 'https://adbhatt123.github.io/comma-residency/'].includes(url), url);
+  const at = url.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+  assert.match(page, new RegExp(`<meta property="og:url" content="${at}">`));
+  assert.match(page, new RegExp(`<meta property="og:image" content="${at}og\\.png">`));
+  let cname = null;
+  try { cname = (await readFile(fileURLToPath(new URL('../../CNAME', import.meta.url)), 'utf8')).trim(); } catch { cname = null; }
+  assert.equal(cname, url === 'https://residency.comma.vc/' ? 'residency.comma.vc' : null, 'CNAME is there only when the page names the domain');
 });
 
 test('the only address on the page is the one set on purpose, in one place', () => {
@@ -142,7 +155,7 @@ test('applications close with one switch on the page, and by themselves after th
 });
 
 test('a shared link shows a picture: the page names one, and it is in the repository at the size it claims', async () => {
-  assert.match(page, /<meta property="og:image" content="https:\/\/residency\.comma\.vc\/og\.png">/);
+  assert.match(page, /<meta property="og:image" content="https:\/\/[^"]+\/og\.png">/);
   const png = await readFile(fileURLToPath(new URL('../../og.png', import.meta.url)));
   assert.equal(png.subarray(1, 4).toString('latin1'), 'PNG');
   assert.equal(png.readUInt32BE(16), 1200);

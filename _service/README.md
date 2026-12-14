@@ -1,6 +1,6 @@
 # Comma residency application service
 
-The public page (`index.html`, served by GitHub Pages at residency.comma.vc) is a static page and cannot keep anything private. This small service does the two things the page cannot:
+The public page (`index.html`, served by GitHub Pages; see "Where the page lives" below) is a static page and cannot keep anything private. This small service does the two things the page cannot:
 
 1. **Receives applications** from the form on the page and stores them privately as "New".
 2. **Serves the review view** at `/review`, where the two partners read applications, move them to a call, decide, and keep private notes.
@@ -117,6 +117,16 @@ The service reads `public/` and `src/` when it starts, so stop and start it agai
 | `EMAIL_FROM` | for the receipt | Who the receipt is from, for example `Comma Residency <hello@residency.comma.vc>`. The domain must be verified in Resend. |
 | `EMAIL_REPLY_TO` | no | Where a reply to the receipt goes. |
 | `CALL_BOOKING_URL` | no | Where applicants book the call, as an https link. |
+
+## Where the page lives
+
+The page has two addresses, and `_tools/use-address.sh` moves it between them:
+
+- `github`: https://adbhatt123.github.io/comma-residency/. Used from 2026-12-14 while residency.comma.vc has no DNS record at Bluehost.
+- `domain`: https://residency.comma.vc/. Use once Bluehost has a CNAME record `residency` pointing to `adbhatt123.github.io`. The script refuses until that record answers.
+- `https`: turns on HTTPS-only for the domain. GitHub issues the certificate some minutes after the domain answers; until then this fails and can be run again.
+
+A switch rewrites the page's canonical, `og:url` and `og:image` tags, adds or removes the `CNAME` file, runs the tests (one checks the tags and the file agree), commits and pushes to main, sets the domain on GitHub Pages, and sets the service's `SITE_URL`. The service's `ALLOWED_ORIGINS` holds both addresses at all times, so the form keeps working through a switch. After `domain`, the page answers on plain http until the certificate exists, and the service does not take applications from http pages, so run `https` as soon as it succeeds. The old github.io address forwards to the domain on its own.
 
 ## Deploy (Cloud Run + Firestore)
 
