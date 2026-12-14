@@ -76,7 +76,7 @@ const RECEIPT_GAP_MS = 24 * 3600_000;
 // used until 2026-11-24, kept for pages that were open or cached before then.
 export const TRAP_FIELDS = ['leave_blank', 'company_website'];
 
-export const THANKS = `Thanks for applying. Adarsh reads every application himself and will email you by ${DECISION_DATE}.`;
+export const THANKS = `Thanks for applying. We read every application ourselves and will email you by ${DECISION_DATE}.`;
 
 class HttpError extends Error {
   constructor(status, code, extra = {}) {

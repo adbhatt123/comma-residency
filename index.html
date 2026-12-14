@@ -119,7 +119,7 @@
   .cta-soon { margin-top: clamp(1.25rem, 3vh, 2.25rem); max-width: var(--measure); color: var(--on-navy-soft); }
   .cta-soon strong { color: var(--on-navy); font-weight: 600; }
   /* Who is writing, shown only where the note sits below the button. */
-  .byline { display: none; margin-top: 0.75rem; color: var(--on-navy-soft); font-size: 0.9375rem; font-weight: 500; }
+  .byline { display: none; margin-top: 0.75rem; color: var(--on-navy-soft); font-size: 0.9375rem; font-weight: 500; text-wrap: balance; }
 
   /* The map: the blocks around the office, which is marked with a comma. Label
      sizes follow the map's own width, so they stay readable wherever it sits. */
@@ -387,7 +387,7 @@
     /* On a phone the button comes straight after the offer, so it is in the first view. */
     .hero > div { display: flex; flex-direction: column; }
     .hero .note { order: 1; margin-top: 1.75rem; }
-    /* So "I" has a name before it is used under the button. */
+    /* So "we" has names before it is used under the button. */
     .byline { display: block; }
     /* Under the words the map takes the column, up to the width where it would outgrow the page. */
     .hero figure { max-width: 44rem; }
@@ -450,13 +450,13 @@
       <div>
         <h1 id="offer">Before you start the company,</h1>
         <p class="lead">spend a quarter in New York with people who can help you find your first customers, your first engineers, and founders a stage or two ahead of you.</p>
-        <p class="byline">Adarsh Bhatt, partner at Comma Capital</p>
-        <p class="note">I&rsquo;m Adarsh Bhatt, one of the two partners at Comma Capital. From January 14 we&rsquo;re giving five people a desk at our office on West 38th Street for one quarter. You don&rsquo;t need a company yet, and there are no investment terms attached. We want to know the best builders in the city early, and this is how we plan to be useful to them.</p>
-        <p class="cta-row when-open"><a class="btn light" id="hero-apply" href="#apply">Apply by January 2</a> <span class="cta-note" id="hero-note"><span>Nine questions and a few details,</span> <span>about 15 minutes.</span> <span>I read every one myself.</span></span></p>
-        <p class="cta-invited when-open"><strong>Invited directly?</strong> Skip the form and reply to my note.</p>
-        <p class="cta-soon when-open" id="hero-soon" hidden><strong>Applications are not open yet.</strong> Check back soon, or reply to my note if I invited you.</p>
+        <p class="byline">Adarsh Bhatt and David Ongchoco, partners at Comma Capital</p>
+        <p class="note">We&rsquo;re Adarsh Bhatt and David Ongchoco, the two partners at Comma Capital. From January 14 we&rsquo;re giving five people a desk at our office on West 38th Street for one quarter. You don&rsquo;t need a company yet, and there are no investment terms attached. We want to know the best builders in the city early, and this is how we plan to be useful to them.</p>
+        <p class="cta-row when-open"><a class="btn light" id="hero-apply" href="#apply">Apply by January 2</a> <span class="cta-note" id="hero-note"><span>Nine questions and a few details,</span> <span>about 15 minutes.</span> <span>We read every one ourselves.</span></span></p>
+        <p class="cta-invited when-open"><strong>Invited directly?</strong> Skip the form and reply to our note.</p>
+        <p class="cta-soon when-open" id="hero-soon" hidden><strong>Applications are not open yet.</strong> Check back soon, or reply to our note if we invited you.</p>
         <p class="cta-closed when-closed">Applications for this winter closed on January 2.</p>
-        <p class="cta-invited when-closed" id="closed-next">If I invited you directly, reply to my note.<span id="closed-next-contact" hidden> For anything else, write to <a data-contact-link></a>.</span></p>
+        <p class="cta-invited when-closed" id="closed-next">If we invited you directly, reply to our note.<span id="closed-next-contact" hidden> For anything else, write to <a data-contact-link></a>.</span></p>
       </div>
 
       <figure>
@@ -595,8 +595,8 @@
 
         <div>
           <div class="closed when-closed" id="closed-text">
-            <p>If you applied, you&rsquo;ll hear from me by January 11.</p>
-            <p>If I invited you directly, reply to my note and we&rsquo;ll find a time.</p>
+            <p>If you applied, you&rsquo;ll hear from us by January 11.</p>
+            <p>If we invited you directly, reply to our note and we&rsquo;ll find a time.</p>
             <p id="closed-ask" hidden>For anything else, write to <a class="addr" data-contact-link></a>.</p>
             <div id="closed-draft" hidden>
               <p>You have answers saved in this browser that were never sent. They&rsquo;re still yours to keep.</p>
@@ -612,7 +612,7 @@
               <p id="todo-text"><span class="wide-only">Not sent yet. Still to do: <span id="todo-words"></span>.</span><span class="narrow-only"><span class="roomy">Not sent. </span><span id="todo-count"></span> to do:</span></p>
               <ul id="todo-list" role="list"></ul>
             </div>
-            <p class="notice wide" id="apply-notopen" hidden>Applications are not open yet. Check back soon, or reply to my note if I invited you.</p>
+            <p class="notice wide" id="apply-notopen" hidden>Applications are not open yet. Check back soon, or reply to our note if we invited you.</p>
 
             <h3 class="part first" id="part-about"><span>About you</span> <span class="part-left" id="head-left-part-about"></span></h3>
 
@@ -755,28 +755,28 @@
               <input id="f-blank" name="leave_blank" type="text" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
             </div>
 
-            <p class="before-send wide">Your answers are private. Only the two partners at Comma read them. You&rsquo;ll hear from me by January 11, sooner if a call makes sense. Calls are January 4 to 8.<span id="send-to" hidden> I&rsquo;ll write to <strong class="addr" id="send-to-email"></strong>.</span> If you spot a mistake after sending, you can fix it and send again.</p>
+            <p class="before-send wide">Your answers are private. Only the two partners at Comma read them. You&rsquo;ll hear from us by January 11, sooner if a call makes sense. Calls are January 4 to 8.<span id="send-to" hidden> We&rsquo;ll write to <strong class="addr" id="send-to-email"></strong>.</span> If you spot a mistake after sending, you can fix it and send again.</p>
             <p class="send-left wide" id="send-left" hidden></p>
             <p class="form-problem wide" id="apply-problem" role="alert" hidden></p>
             <p class="wide"><button class="btn dark" type="submit" id="send">Send application</button></p>
           </form>
 
           <div class="thanks-box" id="apply-thanks" role="group" aria-labelledby="apply-title thanks-line" tabindex="-1" hidden>
-            <p class="thanks" id="thanks-line">Thank you<span id="thanks-name"></span>. I&rsquo;ll reply<span hidden> to <span class="addr" id="thanks-email"></span></span> by January&nbsp;11, sooner if a call makes sense.</p>
-            <p class="thanks-sign">Adarsh</p>
+            <p class="thanks" id="thanks-line">Thank you<span id="thanks-name"></span>. We&rsquo;ll reply<span hidden> to <span class="addr" id="thanks-email"></span></span> by January&nbsp;11, sooner if a call makes sense.</p>
+            <p class="thanks-sign">Adarsh and David</p>
             <p class="after-note" id="thanks-when" hidden></p>
             <p class="after-note" id="thanks-receipt" hidden>A receipt is on its way to that address. If it hasn&rsquo;t arrived in a few minutes, the address may be wrong.</p>
-            <p class="after-note" id="thanks-again" hidden>A second receipt is not sent on the same day. I have this version, and it is the one I&rsquo;ll read.</p>
+            <p class="after-note" id="thanks-again" hidden>A second receipt is not sent on the same day. We have this version, and it is the one we&rsquo;ll read.</p>
             <p class="after-note" id="thanks-noreceipt" hidden>There is no confirmation email. This page is your record, and it will still be here if you come back in this browser.</p>
             <details class="copy" id="thanks-copy" hidden><summary>Read what you sent</summary><dl class="answers" id="thanks-answers"></dl></details>
             <p class="row" id="thanks-actions" hidden><button type="button" class="btn small line" id="thanks-copy-btn" hidden>Copy my answers</button> <button type="button" class="btn small line" id="thanks-fix">Fix something and send again</button></p>
             <p class="forget-row" id="forget-row" hidden><button type="button" class="linkish" id="thanks-forget">Remove my copy from this browser</button></p>
             <div class="forget" id="forget-confirm" role="group" aria-labelledby="forget-confirm-text" hidden>
-              <p id="forget-confirm-text">Remove your copy from this browser? I still have the application you sent, but this page will stop showing it.</p>
+              <p id="forget-confirm-text">Remove your copy from this browser? We still have the application you sent, but this page will stop showing it.</p>
               <p class="row"><button type="button" class="btn small line" id="forget-keep">Keep my copy</button> <button type="button" class="btn small line" id="forget-go">Remove it</button></p>
             </div>
             <div class="forget" id="forget-undo" hidden>
-              <p>Your answers are no longer kept in this browser. I still have the application you sent. You can bring your copy back for the next minute.</p>
+              <p>Your answers are no longer kept in this browser. We still have the application you sent. You can bring your copy back for the next minute.</p>
               <p class="row"><button type="button" class="btn small line" id="forget-undo-btn">Undo, keep my copy</button></p>
             </div>
           </div>
@@ -1023,7 +1023,7 @@
           form.hidden = true;
           skip.href = '#apply';
           point('See what you sent', 'Applied');
-          heroNote.textContent = 'Your application is in. I’ll reply by January 11.';
+          heroNote.textContent = 'Your application is in. We’ll reply by January 11.';
           invited.hidden = true;
         }
         thanks.hidden = false;
@@ -1041,7 +1041,7 @@
         forgotten = null;
         var inside = byId('forget-undo').contains(document.activeElement);
         byId('forget-undo').hidden = true;
-        byId('thanks-when').textContent = 'Your answers are no longer kept in this browser. I still have the application you sent.';
+        byId('thanks-when').textContent = 'Your answers are no longer kept in this browser. We still have the application you sent.';
         byId('thanks-when').hidden = false;
         if (timedOut) say('The minute to undo has passed.');
         if (inside) thanks.focus({ preventScroll: true });
@@ -1520,7 +1520,7 @@
         thanks.hidden = true;
         form.hidden = false;
         restored.hidden = true;
-        byId('resend-text').textContent = 'You sent this on ' + dateWords(record.at) + '. Change what you need and send it again. I’ll read the latest one.';
+        byId('resend-text').textContent = 'You sent this on ' + dateWords(record.at) + '. Change what you need and send it again. We’ll read the latest one.';
         resend.hidden = false;
         skip.href = '#apply-form';
         sendLabel = 'Send the corrected application';

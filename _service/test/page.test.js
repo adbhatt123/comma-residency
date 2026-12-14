@@ -286,7 +286,7 @@ test('the page says what the house is and what follows the quarter, in the words
 });
 
 test('the closed page gives every visitor a next step, and the page says so from the top', () => {
-  assert.match(page, /<p class="cta-invited when-closed" id="closed-next">If I invited you directly, reply to my note\./);
+  assert.match(page, /<p class="cta-invited when-closed" id="closed-next">If we invited you directly, reply to our note\./);
   assert.match(page, /id="closed-next-contact" hidden> For anything else, write to <a data-contact-link><\/a>\./);
   assert.match(page, /<p id="closed-ask" hidden>For anything else, write to <a class="addr" data-contact-link><\/a>\.<\/p>/);
   assert.ok(script.includes("closedNext('Your application is in.', 'See what you sent');"));
@@ -306,7 +306,7 @@ test('nothing above the form grows at the first key, and answers can be copied w
 
 test('a failed send links the address, and a phone reader knows who is writing before the button', () => {
   assert.ok(script.includes("to.href = 'mailto:' + contact;"));
-  assert.match(page, /<p class="byline">Adarsh Bhatt, partner at Comma Capital<\/p>/);
+  assert.match(page, /<p class="byline">Adarsh Bhatt and David Ongchoco, partners at Comma Capital<\/p>/);
   assert.ok(page.indexOf('class="byline"') < page.indexOf('id="hero-apply"'));
 });
 
@@ -326,7 +326,7 @@ test('someone who applied is still told so after applications close', () => {
 test('someone who was invited is told what to do before they reach the form', () => {
   const hero = page.match(/<section class="wrap hero"[\s\S]*?<figure>/);
   assert.ok(hero);
-  assert.match(unescape(hero[0]), /Invited directly\?<\/strong> Skip the form and reply to my note\./);
+  assert.match(unescape(hero[0]), /Invited directly\?<\/strong> Skip the form and reply to our note\./);
 });
 
 test('the map is whole without its animation, which ends inside five seconds', () => {
