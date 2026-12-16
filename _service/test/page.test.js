@@ -326,7 +326,7 @@ test('someone who applied is still told so after applications close', () => {
 test('someone who was invited is told what to do before they reach the form', () => {
   const hero = page.match(/<section class="wrap hero"[\s\S]*?<figure>/);
   assert.ok(hero);
-  assert.match(unescape(hero[0]), /Invited directly\?<\/strong> Skip the form and reply to our note\./);
+  assert.match(unescape(hero[0]), /If we invited you directly,<\/strong> skip the form and reply to our note\./);
 });
 
 test('the map is whole without its animation, which ends inside five seconds', () => {
@@ -412,7 +412,7 @@ test('the page takes a link with a query or a hash straight after the host, as t
 
 test('a correction sent the same day does not promise a second receipt', async () => {
   const page = await readFile(new URL('../../index.html', import.meta.url), 'utf8');
-  assert.match(page, /id="thanks-again" hidden>A second receipt is not sent on the same day\./);
+  assert.match(page, /id="thanks-again" hidden>We don&rsquo;t send a second confirmation on the same day\./);
   assert.match(page, /var again = on && sameAddress && Boolean\(lastReceipt\) && now - lastReceipt < DAY_MS;/);
   assert.match(page, /receipt: on && !again, again: again,/);
   assert.match(page, /byId\('thanks-noreceipt'\)\.hidden = !\(fresh && !record\.receipt && !record\.again\);/);

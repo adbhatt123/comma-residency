@@ -389,6 +389,8 @@
     .hero .note { order: 1; margin-top: 1.75rem; }
     /* So "we" has names before it is used under the button. */
     .byline { display: block; }
+    /* The byline has just said who we are, so the note does not say it again. */
+    .note .names { display: none; }
     /* Under the words the map takes the column, up to the width where it would outgrow the page. */
     .hero figure { max-width: 44rem; }
   }
@@ -451,9 +453,9 @@
         <h1 id="offer">Before you start the company,</h1>
         <p class="lead">spend a quarter in New York with people who can help you find your first customers, your first engineers, and founders a stage or two ahead of you.</p>
         <p class="byline">Adarsh Bhatt and David Ongchoco, partners at Comma Capital</p>
-        <p class="note">We&rsquo;re Adarsh Bhatt and David Ongchoco, the two partners at Comma Capital. From January 14 we&rsquo;re giving five people a desk at our office on West 38th Street for one quarter. You don&rsquo;t need a company yet, and there are no investment terms attached. We want to know the best builders in the city early, and this is how we plan to be useful to them.</p>
-        <p class="cta-row when-open"><a class="btn light" id="hero-apply" href="#apply">Apply by January 2</a> <span class="cta-note" id="hero-note"><span>Nine questions and a few details,</span> <span>about 15 minutes.</span> <span>We read every one ourselves.</span></span></p>
-        <p class="cta-invited when-open"><strong>Invited directly?</strong> Skip the form and reply to our note.</p>
+        <p class="note"><span class="names">We&rsquo;re Adarsh Bhatt and David Ongchoco, the two partners at Comma Capital. </span>From January 14 we&rsquo;re giving five people a desk at our office on West 38th Street for one quarter. You don&rsquo;t need a company yet, and there are no investment terms attached. We want to know the best builders in the city early, and this is how we plan to be useful to them.</p>
+        <p class="cta-row when-open"><a class="btn light" id="hero-apply" href="#apply">Apply by January 2</a> <span class="cta-note" id="hero-note"><span>Nine questions and a few details,</span> <span>about 15 minutes.</span> <span>We read every application ourselves.</span></span></p>
+        <p class="cta-invited when-open"><strong>If we invited you directly,</strong> skip the form and reply to our note.</p>
         <p class="cta-soon when-open" id="hero-soon" hidden><strong>Applications are not open yet.</strong> Check back soon, or reply to our note if we invited you.</p>
         <p class="cta-closed when-closed">Applications for this winter closed on January 2.</p>
         <p class="cta-invited when-closed" id="closed-next">If we invited you directly, reply to our note.<span id="closed-next-contact" hidden> For anything else, write to <a data-contact-link></a>.</span></p>
@@ -513,7 +515,7 @@
       <div class="gets">
         <div class="cols get">
           <h3>A monthly dinner built around your customers</h3>
-          <p>In your first week we sit down with you and work out who you sell to: the buyer, the kind of company, the partners you need. Each month&rsquo;s dinner brings people who fit, picked for you from our network.</p>
+          <p>In your first week we sit down with you and work out who your buyer is, what kind of company they work for and which partners you need. Then for each month&rsquo;s dinner we invite people from our network who fit.</p>
         </div>
         <div class="cols get">
           <h3>Engineering happy hours</h3>
@@ -521,7 +523,7 @@
         </div>
         <div class="cols get">
           <h3>Founders a stage or two ahead</h3>
-          <p>Seed, Series A and Series B founders are in and out of the office. They&rsquo;re generous with introductions and with what they&rsquo;ve learned.</p>
+          <p>Seed, Series A and Series B founders are in and out of the office. You can ask them for introductions, and how they got through the stage you&rsquo;re at.</p>
         </div>
       </div>
     </section>
@@ -563,7 +565,7 @@
       <div class="wrap cols apply-grid">
         <div class="rail">
           <h2 id="apply-title"><span class="when-open" id="title-open">Apply</span><span class="when-closed" id="title-closed">Applications are closed</span></h2>
-          <p class="sheet-intro when-open">Two or three sentences each is plenty. Plain and specific beats polished.</p>
+          <p class="sheet-intro when-open">Two or three sentences each is plenty. Be specific, and don&rsquo;t worry about polish.</p>
           <nav class="parts when-open" aria-label="Parts of the application">
             <ol role="list">
               <li><a href="#part-about"><span>About you</span> <span class="left" id="left-part-about"></span></a></li>
@@ -599,7 +601,7 @@
             <p>If we invited you directly, reply to our note and we&rsquo;ll find a time.</p>
             <p id="closed-ask" hidden>For anything else, write to <a class="addr" data-contact-link></a>.</p>
             <div id="closed-draft" hidden>
-              <p>You have answers saved in this browser that were never sent. They&rsquo;re still yours to keep.</p>
+              <p>You have answers saved in this browser that were never sent.</p>
               <details class="copy"><summary>Show my answers</summary><dl class="answers" id="closed-answers"></dl></details>
               <p class="row"><button type="button" class="btn small line" id="closed-copy" hidden>Copy my answers</button></p>
               <p id="closed-contact" hidden>If you meant to send them, write to <a class="addr" data-contact-link></a> and paste them in.</p>
@@ -631,7 +633,7 @@
             <div class="field" data-field="linkedinUrl" data-short="your link" data-msg="Please add your LinkedIn, or another link about you.">
               <label for="f-linkedinUrl">LinkedIn profile</label>
               <input id="f-linkedinUrl" name="linkedinUrl" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" maxlength="300" aria-describedby="h-linkedinUrl" required>
-              <p class="hint after" id="h-linkedinUrl">The link or just your handle. No LinkedIn? Your own site or GitHub works.</p>
+              <p class="hint after" id="h-linkedinUrl">The link or just your handle. Your own site or GitHub works too.</p>
             </div>
             <div class="field wide" data-field="roleAndOrg" data-short="your current role" data-msg="Please tell us what you do now.">
               <label for="f-roleAndOrg">What do you do now?</label>
@@ -677,7 +679,7 @@
 
             <div class="field q wide" data-field="customer" data-short="your customer" data-msg="Please say who your customer is, or your best guess.">
               <label for="f-customer"><span class="n">4<span class="vh">. </span></span>Who is your customer, or your best guess at who it will be?</label>
-              <p class="hint" id="h-customer">A guess is fine. It&rsquo;s where we start in your first week.</p>
+              <p class="hint" id="h-customer">We&rsquo;ll start from this in your first week.</p>
               <textarea id="f-customer" name="customer" rows="4" maxlength="1000" aria-describedby="h-customer c-customer" required></textarea>
               <p class="count" id="c-customer">Up to 1,000 characters</p>
             </div>
@@ -765,8 +767,8 @@
             <p class="thanks" id="thanks-line">Thank you<span id="thanks-name"></span>. We&rsquo;ll reply<span hidden> to <span class="addr" id="thanks-email"></span></span> by January&nbsp;11, sooner if a call makes sense.</p>
             <p class="thanks-sign">Adarsh and David</p>
             <p class="after-note" id="thanks-when" hidden></p>
-            <p class="after-note" id="thanks-receipt" hidden>A receipt is on its way to that address. If it hasn&rsquo;t arrived in a few minutes, the address may be wrong.</p>
-            <p class="after-note" id="thanks-again" hidden>A second receipt is not sent on the same day. We have this version, and it is the one we&rsquo;ll read.</p>
+            <p class="after-note" id="thanks-receipt" hidden>A confirmation email is on its way to that address. If it hasn&rsquo;t arrived in a few minutes, the address may be wrong.</p>
+            <p class="after-note" id="thanks-again" hidden>We don&rsquo;t send a second confirmation on the same day. We have this version, and it&rsquo;s the one we&rsquo;ll read.</p>
             <p class="after-note" id="thanks-noreceipt" hidden>There is no confirmation email. This page is your record, and it will still be here if you come back in this browser.</p>
             <details class="copy" id="thanks-copy" hidden><summary>Read what you sent</summary><dl class="answers" id="thanks-answers"></dl></details>
             <p class="row" id="thanks-actions" hidden><button type="button" class="btn small line" id="thanks-copy-btn" hidden>Copy my answers</button> <button type="button" class="btn small line" id="thanks-fix">Fix something and send again</button></p>
@@ -788,7 +790,7 @@
 
   <footer class="wrap foot">
     <p>Comma Capital invests at the earliest stages, from New York City and San Francisco.</p>
-    <p id="contact-line" hidden>Questions about the residency? <span class="together">Write to <a data-contact-link></a>.</span></p>
+    <p id="contact-line" hidden>For questions about the residency, <span class="together">write to <a data-contact-link></a>.</span></p>
     <p><a href="https://comma.vc/">comma.vc</a></p>
   </footer>
 
