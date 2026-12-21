@@ -146,9 +146,9 @@ test('applications close with one switch on the page, and by themselves after th
   const a = attrs(body[1]);
   assert.equal(a['data-applications'], 'open');
   const closes = Date.parse(a['data-closes']);
-  // After the end of January 2 in New York, and before the calls start on January 4.
-  assert.ok(closes >= Date.parse('2027-01-03T05:00:00Z'), 'not before the end of January 2 in New York');
-  assert.ok(closes < Date.parse('2027-01-04T05:00:00Z'));
+  // After the end of January 9 in New York, and before the calls start on January 11.
+  assert.ok(closes >= Date.parse('2027-01-10T05:00:00Z'), 'not before the end of January 9 in New York');
+  assert.ok(closes < Date.parse('2027-01-11T05:00:00Z'));
   assert.match(page, /\[data-applications="closed"\] \.when-open \{ display: none !important; \}/);
   assert.match(form[0], /class="form when-open"/, 'the form goes away when applications close');
   assert.match(page, /class="closed when-closed"/, 'and a line says so in its place');
@@ -270,8 +270,8 @@ test('the calendar on the page carries the dates the emails promise', () => {
     .map((m) => [m[1], m[2].replace(/<span class="when-closed">[\s\S]*?<\/span>/g, '').replace(/<[^>]+>/g, '')]);
   const day = DECISION_DATE.replace('January', 'Jan');
   assert.ok(rows.some(([when, what]) => when === day && what === 'Decisions'), `decisions on ${day}`);
-  assert.ok(rows.some(([when, what]) => when === 'Jan 2' && /close/.test(what)));
-  assert.ok(rows.some(([when, what]) => when === 'Jan 14' && /First day/.test(what)));
+  assert.ok(rows.some(([when, what]) => when === 'Jan 9' && /close/.test(what)));
+  assert.ok(rows.some(([when, what]) => when === 'Jan 21' && /First day/.test(what)));
   assert.match(calendar[1], /<span class="when-closed">Applications closed<\/span>/, 'the first row is in the past tense once closed');
   assert.ok(rows.some(([when, what]) => when === 'After April' && /Comma Blueprint/.test(what)), 'what follows the quarter');
 });

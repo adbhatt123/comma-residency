@@ -137,7 +137,7 @@ test('the review page gets ready-to-send Gmail drafts for the welcome and the de
   assert.equal(welcome.searchParams.get('to'), 'jane+bio@example.org');
   assert.equal(welcome.searchParams.get('authuser'), SECOND_ADMIN);
   assert.equal(welcome.searchParams.get('su'), 'A seat in the Comma residency');
-  assert.match(welcome.searchParams.get('body'), /^Hi Jane,\n\nI'd like to offer you a seat in the residency this quarter\.\n\nIt starts Thursday, January 14 at the office, 263 W 38th St, and runs through mid April\./);
+  assert.match(welcome.searchParams.get('body'), /^Hi Jane,\n\nI'd like to offer you a seat in the residency this quarter\.\n\nIt starts Thursday, January 21 at the office, 263 W 38th St, and runs through mid April\./);
 
   const decline = new URL(emailUrls.decline);
   assert.equal(decline.searchParams.get('to'), 'jane+bio@example.org');

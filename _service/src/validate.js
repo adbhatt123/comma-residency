@@ -9,7 +9,10 @@ export const SEATS = ['Tech-bio', 'Robotics and physical AI', 'AI infra and dev 
 export const STAGES = ['Idea', 'Prototype', 'Users', 'Revenue'];
 export const TEAM = ['Just me', 'Me and one teammate'];
 export const DAYS = ['2', '3', '4', '5'];
-export const START = ['Yes, from Jan 14', 'Later in January', 'Not sure yet'];
+export const START = ['Yes, from Jan 21', 'Later in January', 'Not sure yet'];
+// The start moved from Jan 14 to Jan 21 on 2026-12-21. A page opened before that
+// still offers the old answer, so it is accepted and stored as it was sent.
+export const RETIRED = { canStart: ['Yes, from Jan 14'] };
 
 const CHOOSE = 'Please choose one.';
 
@@ -35,7 +38,7 @@ export const SPEC = {
   team: { limit: 60, options: TEAM, required: 'Please say whether it is just you, or you and a teammate.' },
   teammate: { limit: 300 },
   daysPerWeek: { limit: 60, options: DAYS, required: 'Please choose how many days a week you can be in.' },
-  canStart: { limit: 60, options: START, required: 'Please say whether you can start on January 14.' },
+  canStart: { limit: 60, options: START, required: 'Please say whether you can start on January 21.' },
 };
 
 export const FIELDS = Object.keys(SPEC);
@@ -158,7 +161,8 @@ export function validateApplication(input) {
 
   // A choice must be one of the answers on the page, exactly as written there.
   for (const field of CHOICE_FIELDS) {
-    if (!errors[field] && !SPEC[field].options.includes(values[field])) errors[field] = CHOOSE;
+    const allowed = SPEC[field].options.includes(values[field]) || (RETIRED[field] || []).includes(values[field]);
+    if (!errors[field] && !allowed) errors[field] = CHOOSE;
   }
 
   // A seat is for one person and at most one teammate, so we need to know who.

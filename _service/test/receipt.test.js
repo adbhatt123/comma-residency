@@ -81,7 +81,7 @@ test('a saved application gets one short receipt, and the applicant sees the sam
     [
       'Hi Jane,',
       'Got your application for the Comma residency. Thanks for sending it in.',
-      "We read every one ourselves. You'll hear from us by January 11, sooner if a call makes sense.",
+      "We read every one ourselves. You'll hear from us by January 18, sooner if a call makes sense.",
       'Adarsh and David',
     ].join('\n\n'),
   );

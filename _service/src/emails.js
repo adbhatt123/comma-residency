@@ -26,9 +26,9 @@ export const SIGN_OFF = 'Adarsh';
 export const RECEIPT_SIGN_OFF = 'Adarsh and David';
 
 // The dates the wording leans on, in one place.
-export const DECISION_DATE = 'January 11';
-export const CALL_WEEK = 'the week of January 4';
-export const START_DAY = 'Thursday, January 14';
+export const DECISION_DATE = 'January 18';
+export const CALL_WEEK = 'the week of January 11';
+export const START_DAY = 'Thursday, January 21';
 export const OFFICE = '263 W 38th St';
 
 // "Jane" from "Jane Smith". Anything that does not look like a first name

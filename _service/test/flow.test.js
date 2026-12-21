@@ -13,7 +13,7 @@ test('applying saves a pending application and nothing more', async () => {
   const res = await app.apply(valid());
   assert.equal(res.status, 200);
   assert.deepEqual(await res.json(), { ok: true, message: THANKS });
-  assert.equal(THANKS, 'Thanks for applying. We read every application ourselves and will email you by January 11.');
+  assert.equal(THANKS, 'Thanks for applying. We read every application ourselves and will email you by January 18.');
   assert.equal(res.headers.get('set-cookie'), null, 'applying signs nobody in');
 
   const saved = await app.store.list();

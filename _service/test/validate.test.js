@@ -158,3 +158,11 @@ test('people without a company or a title can apply', () => {
     assert.equal(validateApplication(valid({ roleAndOrg })).ok, true);
   }
 });
+
+test('an answer from a page opened before the start date moved is still accepted', () => {
+  const old = validateApplication(valid({ canStart: 'Yes, from Jan 14' }));
+  assert.deepEqual(old.errors, {});
+  assert.equal(old.values.canStart, 'Yes, from Jan 14');
+  const made = validateApplication(valid({ canStart: 'Yes, from Jan 7' }));
+  assert.ok(made.errors.canStart);
+});

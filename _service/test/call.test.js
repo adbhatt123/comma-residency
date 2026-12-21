@@ -169,7 +169,7 @@ test('the review page gets a ready-to-send Gmail draft for the call invite', asy
   assert.equal(url.searchParams.get('su'), 'Comma residency | quick call');
   const body = url.searchParams.get('body');
   assert.match(body, /^Hi Jane,\n\nThanks for applying to the residency\. I read your application and I'd like to talk\./);
-  assert.match(body, /Do you have 20 minutes the week of January 4\? Send me a couple of times that work and I'll confirm one\./);
+  assert.match(body, /Do you have 20 minutes the week of January 11\? Send me a couple of times that work and I'll confirm one\./);
   assert.ok(!body.includes('http'), 'no link until a booking link is set');
   assert.ok(body.endsWith('\n\nAdarsh'));
   assert.ok(!body.includes('\u2014'), 'no em dashes');
@@ -189,7 +189,7 @@ test('setting CALL_BOOKING_URL is all it takes to put the booking link in the in
   await app.apply(valid());
   const list = await (await app.call('GET', '/api/applications', { cookie: app.cookieFor(ADMIN) })).json();
   const body = new URL(list.applications[0].callInviteUrl).searchParams.get('body');
-  assert.match(body, /Do you have 20 minutes the week of January 4\? You can grab a time here:\nhttps:\/\/cal\.example\.org\/residency\/intro\n/);
+  assert.match(body, /Do you have 20 minutes the week of January 11\? You can grab a time here:\nhttps:\/\/cal\.example\.org\/residency\/intro\n/);
   assert.ok(!body.includes('couple of times'));
   const config = await (await fetch(app.base + '/api/config')).json();
   assert.deepEqual(config.call, { bookingLinkSet: true });
