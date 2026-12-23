@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
-import { BAD_LINK, NOT_A_PROFILE, FIELDS, LIMITS, REQUIRED_FIELDS, CHOICE_FIELDS, SPEC, TEAM, validateApplication } from '../src/validate.js';
+import { ASKED, BAD_LINK, NOT_A_PROFILE, FIELDS, LIMITS, REQUIRED_FIELDS, CHOICE_FIELDS, SPEC, TEAM, validateApplication } from '../src/validate.js';
 import { DECISION_DATE } from '../src/emails.js';
 import { TRAP_FIELDS, THANKS } from '../src/server.js';
 import { boot, valid, SITE } from './helpers.js';
@@ -52,14 +52,16 @@ test('each text field on the page stops at the length the service allows', () =>
   }
 });
 
-test('the page marks as required exactly the fields the service requires, with the same message', () => {
+test('the page marks as required exactly the fields the service asks for, with the same message', () => {
   for (const field of FIELDS) {
     const required = named(field).some((c) => c.required === true);
-    assert.equal(required, REQUIRED_FIELDS.includes(field), `${field} required`);
+    assert.equal(required, field in ASKED, `${field} required`);
     const message = holders[field]['data-msg'];
-    if (SPEC[field].required) assert.equal(message, SPEC[field].required, `${field} message`);
+    if (field in ASKED) assert.equal(message, ASKED[field], `${field} message`);
     else assert.equal(message, undefined, `${field} is optional and has no "missing" message`);
   }
+  // The page insists on everything the service requires, and on the money question as well.
+  assert.deepEqual(Object.keys(ASKED), [...REQUIRED_FIELDS, 'raised']);
 });
 
 test('the page asks for a teammate in the same words as the service, for the same answer', () => {

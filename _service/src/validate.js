@@ -13,10 +13,16 @@ export const START = ['Yes, from Jan 21', 'Later in January', 'Not sure yet'];
 // The start moved from Jan 14 to Jan 21 on 2026-12-21. A page opened before that
 // still offers the old answer, so it is accepted and stored as it was sent.
 export const RETIRED = { canStart: ['Yes, from Jan 14'] };
+// Asked from 2026-12-23. The residency is meant for people who have raised
+// nothing, or only a little from friends and family, so the first two answers
+// are the ones we hope for and the last two tell us to look closer.
+export const RAISED = ['Nothing yet', 'A little from friends and family', 'Angel checks or a pre-seed round', 'A seed round or more'];
 
 const CHOOSE = 'Please choose one.';
 
 // required: the message shown when the field is empty, in the question's own words. Absent means optional.
+// ask:      the same message for a question the page insists on and the service does not, because a page
+//           opened before the question existed cannot send an answer. The page reads it as required.
 // options:  a choice. The stored answer is exactly one of these strings.
 export const SPEC = {
   // Contact details
@@ -39,11 +45,14 @@ export const SPEC = {
   teammate: { limit: 300 },
   daysPerWeek: { limit: 60, options: DAYS, required: 'Please choose how many days a week you can be in.' },
   canStart: { limit: 60, options: START, required: 'Please say whether you can start on January 21.' },
+  raised: { limit: 60, options: RAISED, ask: 'Please say whether you have raised any money.' },
 };
 
 export const FIELDS = Object.keys(SPEC);
 export const LIMITS = Object.fromEntries(FIELDS.map((f) => [f, SPEC[f].limit]));
 export const REQUIRED_FIELDS = FIELDS.filter((f) => SPEC[f].required);
+// What the page marks as required: everything the service requires, plus the questions it only asks for.
+export const ASKED = Object.fromEntries(FIELDS.filter((f) => SPEC[f].required || SPEC[f].ask).map((f) => [f, SPEC[f].required || SPEC[f].ask]));
 export const CHOICE_FIELDS = FIELDS.filter((f) => SPEC[f].options);
 
 // The written answers a reviewer reads, in the order the page asks them.
@@ -58,7 +67,7 @@ export const QUESTIONS = [
 
 // The number each question carries on the public form. The review view shows
 // the same numbers, so "question 5" means the same thing in both places.
-// Question 9 is the group of short ones (team, days a week, start).
+// Question 9 is the group of short ones (team, days a week, start, money raised).
 export const NUMBERS = { workingOn: 1, seat: 2, stage: 3, customer: 4, hardestThing: 5, whyNyc: 6, introWish: 7, canHelpWith: 8 };
 
 // The short facts shown beside the name.
@@ -71,6 +80,7 @@ export const FACTS = [
   ['Teammate', 'teammate'],
   ['Days a week', 'daysPerWeek'],
   ['Can start', 'canStart'],
+  ['Raised', 'raised'],
   ['Other links', 'links'],
 ];
 
@@ -161,6 +171,8 @@ export function validateApplication(input) {
 
   // A choice must be one of the answers on the page, exactly as written there.
   for (const field of CHOICE_FIELDS) {
+    // A choice the service does not require may be left out. Any answer given must still be a real one.
+    if (!values[field] && !SPEC[field].required) continue;
     const allowed = SPEC[field].options.includes(values[field]) || (RETIRED[field] || []).includes(values[field]);
     if (!errors[field] && !allowed) errors[field] = CHOOSE;
   }

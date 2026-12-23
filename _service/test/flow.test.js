@@ -66,7 +66,7 @@ test('a submission missing any required field is rejected and not stored', async
 test('the optional fields may be left empty, and the application is stored', async () => {
   const app = await boot();
   const optional = FIELDS.filter((f) => !REQUIRED_FIELDS.includes(f));
-  assert.deepEqual(optional, ['links', 'teammate']);
+  assert.deepEqual(optional, ['links', 'teammate', 'raised']);
   const blank = Object.fromEntries(optional.map((f) => [f, ' ']));
   const res = await app.apply(valid(blank));
   assert.equal(res.status, 200);

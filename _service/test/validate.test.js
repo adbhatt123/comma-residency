@@ -12,11 +12,11 @@ test('a complete application passes', () => {
   assert.deepEqual(r.errors, {});
 });
 
-test('there are 18 fields, 16 of them required, and the test application fills in exactly those', () => {
-  assert.equal(FIELDS.length, 18);
+test('there are 19 fields, 16 of them required, and the test application fills in exactly those', () => {
+  assert.equal(FIELDS.length, 19);
   assert.equal(REQUIRED_FIELDS.length, 16);
-  assert.deepEqual(OPTIONAL_FIELDS, ['links', 'teammate']);
-  assert.deepEqual(CHOICE_FIELDS, ['seat', 'stage', 'team', 'daysPerWeek', 'canStart']);
+  assert.deepEqual(OPTIONAL_FIELDS, ['links', 'teammate', 'raised']);
+  assert.deepEqual(CHOICE_FIELDS, ['seat', 'stage', 'team', 'daysPerWeek', 'canStart', 'raised']);
   assert.deepEqual(Object.keys(valid()).sort(), [...FIELDS].sort());
 });
 
@@ -165,4 +165,18 @@ test('an answer from a page opened before the start date moved is still accepted
   assert.equal(old.values.canStart, 'Yes, from Jan 14');
   const made = validateApplication(valid({ canStart: 'Yes, from Jan 7' }));
   assert.ok(made.errors.canStart);
+});
+
+test('money raised: a page opened before the question existed still gets through, and an answer must be a real one', () => {
+  const { raised, ...before } = valid();
+  const old = validateApplication(before);
+  assert.equal(old.ok, true, 'an application with no answer is accepted');
+  assert.equal(old.values.raised, '');
+  for (const answer of SPEC.raised.options) {
+    const r = validateApplication(valid({ raised: answer }));
+    assert.equal(r.ok, true, answer);
+    assert.equal(r.values.raised, answer);
+  }
+  const made = validateApplication(valid({ raised: 'Series A' }));
+  assert.deepEqual(Object.keys(made.errors), ['raised']);
 });

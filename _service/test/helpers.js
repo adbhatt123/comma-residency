@@ -28,6 +28,7 @@ export const valid = (over = {}) => ({
   teammate: '',
   daysPerWeek: '3',
   canStart: 'Yes, from Jan 21',
+  raised: 'Nothing yet',
   ...over,
 });
 

@@ -214,7 +214,7 @@ test('a new application is posted once to the reviewers channel, and still only 
   // The three choices that place an application share one line.
   assert.ok(seen.includes('Tech-bio · Prototype · Just me'), 'seat, stage and team are shown together');
   // The rest is read in the review view. Every field is one or the other, so a new one cannot go unnoticed.
-  const inReviewViewOnly = ['links', 'teammate', 'daysPerWeek', 'canStart'];
+  const inReviewViewOnly = ['links', 'teammate', 'daysPerWeek', 'canStart', 'raised'];
   assert.deepEqual([...written, 'seat', 'stage', 'team', ...inReviewViewOnly].sort(), [...FIELDS].sort());
   for (const name of ['Now', 'City', 'Seat', 'Email', 'LinkedIn']) assert.ok(said.includes(`*${name}*`), `the ${name} label`);
   assert.equal(QUESTIONS.length, 6);
